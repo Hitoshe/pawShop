@@ -29,15 +29,22 @@ function money(value) {
 async function loadCartPage() {
     const token = localStorage.getItem('accessToken');
     if (!token) {
-        window.location.href = '/login';
+        currentCart = window.guestCartView ? window.guestCartView() : { items: [], subtotal: 0 };
+        renderCart();
+        updateSummary();
+        updateBadgeFromCart();
         return;
     }
+    if (window.mergeGuestCart) await window.mergeGuestCart();
 
     try {
         const response = await fetch('/api/cart', { headers: authHeaders() });
         if (response.status === 401 || response.status === 403) {
             localStorage.removeItem('accessToken');
-            window.location.href = '/login';
+            currentCart = window.guestCartView();
+            renderCart();
+            updateSummary();
+            updateBadgeFromCart();
             return;
         }
         if (!response.ok) throw new Error('Ошибка загрузки корзины');
@@ -76,6 +83,8 @@ function renderCart() {
         const image = item.imageUrl ? escapeHtml(item.imageUrl) : '';
         const english = (document.documentElement.lang || '').toLowerCase().startsWith('en');
         const title = escapeHtml((english && item.titleEn) ? item.titleEn : item.title);
+        const stock = Number(item.stock);
+        const atStock = Number.isFinite(stock) && item.quantity >= stock;
         itemsContainer.innerHTML += `
             <div class="cart-item">
                 <img src="${image}" alt="${title}">
@@ -86,7 +95,7 @@ function renderCart() {
                 <div class="item-qty-controls">
                     <button type="button" onclick="updateQty(${index}, -1)">−</button>
                     <span>${item.quantity}</span>
-                    <button type="button" onclick="updateQty(${index}, 1)">+</button>
+                    <button type="button" onclick="updateQty(${index}, 1)" ${atStock ? 'disabled' : ''}>+</button>
                 </div>
                 <div class="item-price-block">
                     <span class="main-price">$${lineTotal}</span>
@@ -102,6 +111,29 @@ async function updateQty(index, delta) {
     if (!item) return;
     const newQty = item.quantity + delta;
     if (newQty < 1) return;
+    if (!localStorage.getItem('accessToken')) {
+        if (item.stock != null && newQty > item.stock) {
+            alert(document.documentElement.lang === 'ru'
+                ? `На складе только ${item.stock} шт.`
+                : `Only ${item.stock} left in stock.`);
+            return;
+        }
+        const items = window.readGuestCart();
+        const stored = items.find(line => line.productId === item.productId);
+        if (stored) stored.quantity = newQty;
+        window.writeGuestCart(items);
+        currentCart = window.guestCartView();
+        renderCart();
+        updateSummary();
+        updateBadgeFromCart();
+        return;
+    }
+    if (item.stock != null && newQty > item.stock) {
+        alert(document.documentElement.lang === 'ru'
+            ? `На складе только ${item.stock} шт.`
+            : `Only ${item.stock} left in stock.`);
+        return;
+    }
 
     const response = await fetch(`/api/cart/items/${item.id}`, {
         method: 'PATCH',
@@ -123,6 +155,15 @@ async function updateQty(index, delta) {
 async function removeItem(index) {
     const item = currentCart.items[index];
     if (!item) return;
+    if (!localStorage.getItem('accessToken')) {
+        const items = window.readGuestCart().filter(line => line.productId !== item.productId);
+        window.writeGuestCart(items);
+        currentCart = window.guestCartView();
+        renderCart();
+        updateSummary();
+        updateBadgeFromCart();
+        return;
+    }
 
     const response = await fetch(`/api/cart/items/${item.id}`, {
         method: 'DELETE',
@@ -181,6 +222,13 @@ function updateBadgeFromCart() {
 }
 
 async function applyPromo() {
+    if (!localStorage.getItem('accessToken')) {
+        alert(document.documentElement.lang === 'ru'
+            ? 'Промокод доступен после входа.'
+            : 'Sign in to use a promo code.');
+        window.location.href = '/login';
+        return;
+    }
     const input = document.getElementById('promo-input');
     if (!input) return;
     const code = input.value.trim();
@@ -223,9 +271,35 @@ async function refreshPromo() {
     }
 }
 
-function checkout() {
-    const items = currentCart && currentCart.items ? currentCart.items : [];
-    if (items.length === 0) return;
+async function checkout() {
+    if (!localStorage.getItem('accessToken')) {
+        alert(document.documentElement.lang === 'ru'
+            ? 'Чтобы купить, войдите или зарегистрируйтесь. Корзина сохранится.'
+            : 'Sign in or register to buy. Your bag will be kept.');
+        window.location.href = '/login';
+        return;
+    }
+    const response = await fetch('/api/cart', { headers: authHeaders() });
+    if (!response.ok) return;
+    const fresh = await response.json();
+    const before = (currentCart && currentCart.items ? currentCart.items : [])
+        .map(item => `${item.productId}:${item.quantity}`)
+        .join('|');
+    const after = (fresh.items || [])
+        .map(item => `${item.productId}:${item.quantity}`)
+        .join('|');
+    currentCart = fresh;
+    await refreshPromo();
+    renderCart();
+    updateSummary();
+    updateBadgeFromCart();
+    if (!fresh.items || fresh.items.length === 0) return;
+    if (before !== after) {
+        alert(document.documentElement.lang === 'ru'
+            ? 'Корзина обновлена: часть товаров больше нельзя купить в таком количестве.'
+            : 'Your bag was updated because some items are no longer available in that quantity.');
+        return;
+    }
     alert(document.documentElement.lang === 'ru' ? 'Спасибо за заказ!' : 'Thank you for your order!');
 }
 

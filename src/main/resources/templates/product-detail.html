@@ -91,7 +91,8 @@
     function changeQty(v) {
         const input = document.getElementById('qnt');
         const newVal = parseInt(input.value, 10) + v;
-        if (newVal >= 1) input.value = newVal;
+        const max = window.productStock == null ? newVal : window.productStock;
+        if (newVal >= 1 && newVal <= max) input.value = newVal;
     }
 </script>
 

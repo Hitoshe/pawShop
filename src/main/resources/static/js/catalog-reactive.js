@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <div class="rating">${stars(product.rating)}</div>
                                 <div class="hover-bottom">
                                     <span class="hover-price">$${price}</span>
-                                    <button class="quick-add-btn" type="button" onclick="addToCart(${product.id})">
+                                    <button class="quick-add-btn" type="button" onclick="addToCart(${product.id}, 1, ${Number(product.stockQuantity) || 0})">
                                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <circle cx="9" cy="21" r="1"></circle>
                                             <circle cx="20" cy="21" r="1"></circle>

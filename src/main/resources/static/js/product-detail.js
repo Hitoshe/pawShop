@@ -37,12 +37,24 @@
             if (specs) specs.style.display = '';
         }
 
+        const stock = Number(product.stockQuantity) || 0;
+        window.productStock = stock;
+        const qtyInput = document.getElementById('qnt');
+        if (qtyInput && stock > 0 && parseInt(qtyInput.value, 10) > stock) {
+            qtyInput.value = stock;
+        }
+
         const addBtn = document.getElementById('add-to-cart-btn');
         if (addBtn) {
             addBtn.onclick = () => {
-                const qtyInput = document.getElementById('qnt');
                 const quantity = qtyInput ? (parseInt(qtyInput.value, 10) || 1) : 1;
-                addToCart(product.id, quantity);
+                if (stock <= 0 || quantity > stock) {
+                    alert(document.documentElement.lang === 'ru'
+                        ? `На складе только ${stock} шт.`
+                        : `Only ${stock} left in stock.`);
+                    return;
+                }
+                addToCart(product.id, quantity, stock);
             };
         }
     } catch (e) {

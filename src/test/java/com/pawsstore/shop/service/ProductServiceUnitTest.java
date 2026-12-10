@@ -6,6 +6,7 @@ import com.pawsstore.shop.dto.product.ProductResponse;
 import com.pawsstore.shop.dto.product.UpdateProductRequest;
 import com.pawsstore.shop.exceptions.ProductNotFoundException;
 import com.pawsstore.shop.model.Product;
+import com.pawsstore.shop.repository.CartItemRepository;
 import com.pawsstore.shop.repository.ProductRepository;
 import com.pawsstore.shop.specifications.ProductFilterParams;
 import org.junit.jupiter.api.Assertions;
@@ -37,6 +38,9 @@ class ProductServiceUnitTest {
 
     @Mock
     private ProductRepository repository;
+
+    @Mock
+    private CartItemRepository cartItemRepository;
 
     @InjectMocks
     private ProductService productService;
@@ -88,6 +92,7 @@ class ProductServiceUnitTest {
         productService.delete(5L);
 
         assertNotNull(product.getDeletedAt());
+        verify(cartItemRepository).deleteByProductId(5L);
         verify(repository).save(product);
         verify(repository, never()).delete(any(Product.class));
     }

@@ -97,17 +97,17 @@ form.addEventListener('submit', async (event) => {
     }
     const id = document.getElementById('product-id').value;
     const body = readBody();
-    if (!id && body.images.length < 3) {
-        message.textContent = text('Нужно минимум 3 ссылки на картинки', 'At least 3 image links are required');
-        return;
-    }
     const response = await fetch(id ? `/api/admin/products/${id}` : '/api/admin/products', {
         method: id ? 'PATCH' : 'POST',
         headers: authHeaders(),
         body: JSON.stringify(body)
     });
-    if (response.status === 401 || response.status === 403) {
-        message.textContent = text('Нужна роль администратора', 'Administrator role is required');
+    if (response.status === 401) {
+        window.location.href = '/login';
+        return;
+    }
+    if (response.status === 403) {
+        window.location.replace('/');
         return;
     }
     if (!response.ok) {
@@ -132,8 +132,12 @@ async function removeProduct(id) {
         method: 'DELETE',
         headers: authHeaders()
     });
-    if (response.status === 401 || response.status === 403) {
-        message.textContent = text('Нужна роль администратора', 'Administrator role is required');
+    if (response.status === 401) {
+        window.location.href = '/login';
+        return;
+    }
+    if (response.status === 403) {
+        window.location.replace('/');
         return;
     }
     if (response.status !== 204 && !response.ok) {

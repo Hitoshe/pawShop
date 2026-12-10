@@ -10,6 +10,7 @@ public record CartItemResponse(
         Integer quantity,
         BigDecimal lineTotal,
         String imageUrl,
-        String titleEn
+        String titleEn,
+        Integer stock
 ) {
 }

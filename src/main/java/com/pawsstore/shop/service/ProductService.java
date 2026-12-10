@@ -9,6 +9,7 @@ import com.pawsstore.shop.exceptions.ProductNotFoundException;
 import com.pawsstore.shop.mapper.PageMapper;
 import com.pawsstore.shop.mapper.ProductMapper;
 import com.pawsstore.shop.model.Product;
+import com.pawsstore.shop.repository.CartItemRepository;
 import com.pawsstore.shop.repository.ProductRepository;
 import com.pawsstore.shop.specifications.ProductFilterParams;
 import com.pawsstore.shop.specifications.ProductSpecification;
@@ -21,12 +22,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class ProductService {
 
     private final ProductRepository repository;
+    private final CartItemRepository cartItemRepository;
 
     @Cacheable(value = "product:params", key = "#params.toString()")
     public PagedResponse<ProductProjection> getProducts(ProductFilterParams params) {
@@ -53,7 +56,7 @@ public class ProductService {
         product.setDescription(request.description());
         product.setPrice(request.price());
         product.setRating(request.rating());
-        product.setImages(request.images());
+        product.setImages(request.images() == null ? List.of() : request.images());
         product.setStockQuantity(request.stockQuantity());
         product.setCreatedAt(LocalDateTime.now());
         return ProductMapper.toResponse(repository.save(product));
@@ -88,6 +91,7 @@ public class ProductService {
     @CacheEvict(value = "product:params", allEntries = true)
     public void delete(Long id) {
         Product product = activeProduct(id);
+        cartItemRepository.deleteByProductId(id);
         product.setDeletedAt(LocalDateTime.now());
         repository.save(product);
     }

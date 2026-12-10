@@ -18,6 +18,9 @@ async function login(event) {
 
         const data = await response.json();
         localStorage.setItem('accessToken', data.accessToken);
+        if (window.mergeGuestCart) {
+            await window.mergeGuestCart();
+        }
         window.location.href = '/';
     } catch (e) {
         console.error(e);

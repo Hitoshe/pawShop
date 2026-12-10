@@ -19,11 +19,13 @@
 
         <!-- Блок действий (языки, тема, корзина) -->
         <div class="actions">
-            <a href="/login" class="nav-login" th:text="#{nav.login}">Sign in</a>
-            <div class="lang-switch">
-                <!-- Переключение языка: добавляет ?lang=en или ?lang=ru к текущему URL -->
-                <a th:href="@{''(lang='en')}">EN</a> |
-                <a th:href="@{''(lang='ru')}">RU</a>
+            <div class="account-bar">
+                <div class="lang-switch">
+                    <a th:href="@{''(lang='en')}" th:classappend="${#locale.language == 'en'} ? 'is-active'">EN</a>
+                    <a th:href="@{''(lang='ru')}" th:classappend="${#locale.language == 'ru'} ? 'is-active'">RU</a>
+                </div>
+                <a href="/login" id="nav-login" class="account-btn" th:text="#{nav.login}">Sign in</a>
+                <button type="button" id="nav-logout" class="account-btn account-btn-quiet" hidden th:text="#{nav.logout}">Log out</button>
             </div>
 
             <!-- Кнопка переключения темы (темная/светлая), управляется через theme.js -->
@@ -43,17 +45,49 @@
     </div>
     <script>
         (function () {
-            var link = document.getElementById('nav-admin');
+            var adminLink = document.getElementById('nav-admin');
+            var loginLink = document.getElementById('nav-login');
+            var logoutButton = document.getElementById('nav-logout');
             var token = localStorage.getItem('accessToken');
-            if (!link || !token) return;
+
+            function showGuest() {
+                if (loginLink) loginLink.hidden = false;
+                if (logoutButton) logoutButton.hidden = true;
+                if (adminLink) adminLink.hidden = true;
+            }
+
+            function showMember(user) {
+                if (loginLink) loginLink.hidden = true;
+                if (logoutButton) logoutButton.hidden = false;
+                if (adminLink) {
+                    adminLink.hidden = !(user && String(user.role).toUpperCase() === 'ADMIN');
+                }
+            }
+
+            if (logoutButton) {
+                logoutButton.onclick = function () {
+                    localStorage.removeItem('accessToken');
+                    localStorage.removeItem('refreshToken');
+                    window.location.href = '/';
+                };
+            }
+
+            if (!token) {
+                showGuest();
+                return;
+            }
+            showMember(null);
             fetch('/me', { headers: { 'Authorization': 'Bearer ' + token } })
                 .then(function (response) { return response.ok ? response.json() : null; })
                 .then(function (user) {
-                    if (user && String(user.role).toUpperCase() === 'ADMIN') {
-                        link.hidden = false;
+                    if (!user) {
+                        localStorage.removeItem('accessToken');
+                        showGuest();
+                        return;
                     }
+                    showMember(user);
                 })
-                .catch(function () {});
+                .catch(function () { showMember(null); });
         })();
     </script>
 </header>

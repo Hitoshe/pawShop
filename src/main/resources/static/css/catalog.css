@@ -61,8 +61,8 @@
     position: absolute;
     top: 15px;
     right: 15px;
-    background: var(--primary);
-    color: white;
+    background: #1C1915;
+    color: #F6F1E8;
     padding: 6px 15px;
     border-radius: 50px;
     font-weight: 700;
@@ -119,8 +119,8 @@
 
 /* Цвета кнопок как в Figma (более яркий розовый) */
 .btn-primary {
-    background: linear-gradient(90deg, #FF6A00 0%, #EE2A7B 100%);
-    box-shadow: 0 4px 15px rgba(238, 42, 123, 0.3);
+    background: #1C1915;
+    box-shadow: none;
 }
 
 /* catalog.css */
@@ -149,7 +149,7 @@
 }
 
 .price-pill {
-    background: #FF6A00; /* Оранжевый из скриншота */
+    background: #1C1915;
     top: 15px;
     right: 15px;
     padding: 5px 12px;
@@ -270,7 +270,7 @@
     border: 1px solid #D1D5DB;
     border-radius: 4px;
     cursor: pointer;
-    accent-color: #FF6A00; /* Цвет при выборе */
+    accent-color: #8C6A3D;
 }
 
 /* Стили диапазона цен */
@@ -305,7 +305,7 @@
 }
 
 .input-wrapper:focus-within {
-    border-color: #FF6A00;
+    border-color: #C4A574;
 }
 
 .currency {
@@ -361,16 +361,16 @@
 .card {
     position: relative;
     background: #fff;
-    border-radius: 20px;
-    border: 2px solid transparent; /* Заготовка под оранжевый контур */
+    border-radius: 0;
+    border: 1px solid #E4DDD2;
     transition: all 0.3s ease;
     overflow: hidden;
 }
 
 /* Эффект при наведении на всю карточку */
 .card:hover {
-    border-color: #FF6A00; /* Оранжевый контур */
-    box-shadow: 0 10px 30px rgba(255, 106, 0, 0.15);
+    border-color: #C4A574;
+    box-shadow: 0 16px 36px rgba(28, 25, 21, 0.08);
 }
 
 .img-wrapper {
@@ -424,30 +424,29 @@
 }
 
 .hover-price {
-    font-size: 22px;
-    font-weight: 800;
-    color: #FF6A00;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: #1C1915;
 }
 
-/* Круглая кнопка корзины */
+/* Кнопка корзины */
 .quick-add-btn {
-    background: #FF6A00;
-    color: white;
+    background: #1C1915;
+    color: #F6F1E8;
     border: none;
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    border-radius: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: transform 0.2s, background 0.2s;
-    box-shadow: 0 4px 12px rgba(255, 106, 0, 0.3);
+    transition: background 0.2s;
 }
 
 .quick-add-btn:hover {
-    transform: scale(1.1);
-    background: #EE2A7B; /* Розовый градиент при наведении на кнопку */
+    background: #8C6A3D;
 }
 
 /* Нижний текст основной карточки (делаем чуть бледнее как на скрине) */
@@ -498,12 +497,12 @@
     font-size: 0.95rem;
 }
 .pagination .page-btn.active {
-    background: linear-gradient(90deg, #FF6A00, #EE2A7B);
-    color: #ffffff;
-    border-color: transparent;
+    background: #1C1915;
+    color: #F6F1E8;
+    border-color: #1C1915;
 }
 .pagination .page-btn:hover:not(.active) {
-    border-color: #FF6A00;
+    border-color: #C4A574;
 }
 
 .search-wrap input {
@@ -529,15 +528,14 @@
 }
 
 .pet-chip:hover {
-    transform: translateY(-2px);
-    border-color: #FF6A00;
+    border-color: #C4A574;
 }
 
 .pet-chip.active {
-    background: linear-gradient(90deg, #FF6A00, #EE2A7B);
-    color: #fff;
-    border-color: transparent;
-    box-shadow: 0 6px 16px rgba(255, 106, 0, 0.28);
+    background: #1C1915;
+    color: #F6F1E8;
+    border-color: #1C1915;
+    box-shadow: none;
 }
 
 .card {
@@ -619,7 +617,7 @@
 
 [data-theme='dark'] .pet-chip.active,
 [data-theme='dark'] .pagination .page-btn.active {
-    background: linear-gradient(90deg, #FF6A00, #EE2A7B);
-    color: #fff;
-    border-color: transparent;
+    background: #C4A574;
+    color: #1C1915;
+    border-color: #C4A574;
 }

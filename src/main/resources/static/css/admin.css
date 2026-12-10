@@ -122,22 +122,6 @@
     color: #FF6A00;
 }
 
-.nav-login {
-    text-decoration: none;
-    color: var(--text);
-    font-weight: 700;
-    padding: 6px 12px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.nav-login:hover {
-    transform: translateY(-2px);
-    border-color: #FF6A00;
-    color: #FF6A00;
-}
-
 @media (max-width: 900px) {
     .admin-main {
         grid-template-columns: 1fr;

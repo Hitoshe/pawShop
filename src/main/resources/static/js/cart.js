@@ -1,26 +1,86 @@
-/**
- * Глобальное состояние корзины, получаемое с сервера.
- */
-let cart = [];
+const GUEST_CART_KEY = 'paws_guest_cart';
 
-/**
- * Возвращает заголовки авторизации.
- * Если токен отсутствует, возвращает пустой объект —
- * защищённые эндпоинты вернут 401, и UI обработает это.
- */
+let cart = [];
+let guestMerge = null;
+
 function authHeaders() {
     const token = localStorage.getItem('accessToken');
     return token ? { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
 }
 
-/**
- * Загружает корзину с сервера и обновляет бейдж.
- */
-async function loadCart() {
+function readGuestCart() {
     try {
+        const parsed = JSON.parse(localStorage.getItem(GUEST_CART_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function writeGuestCart(items) {
+    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
+    cart = items;
+    updateBadge();
+}
+
+function guestCartView() {
+    const items = readGuestCart().map(item => ({
+        id: item.productId,
+        productId: item.productId,
+        title: item.title,
+        titleEn: item.titleEn,
+        price: item.price,
+        quantity: item.quantity,
+        lineTotal: Number(item.price) * item.quantity,
+        imageUrl: item.imageUrl,
+        stock: item.stock
+    }));
+    const subtotal = items.reduce((sum, item) => sum + Number(item.lineTotal || 0), 0);
+    return { id: null, items, subtotal };
+}
+
+async function mergeGuestCart() {
+    if (guestMerge) return guestMerge;
+    guestMerge = sendGuestCart().finally(() => {
+        guestMerge = null;
+    });
+    return guestMerge;
+}
+
+async function sendGuestCart() {
+    const token = localStorage.getItem('accessToken');
+    const items = readGuestCart();
+    if (!token || items.length === 0) return;
+    const left = [];
+    for (const item of items) {
+        const response = await fetch('/api/cart/items', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId: item.productId, quantity: item.quantity })
+        });
+        if (!response.ok) left.push(item);
+    }
+    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(left));
+}
+
+window.mergeGuestCart = mergeGuestCart;
+window.guestCartView = guestCartView;
+window.readGuestCart = readGuestCart;
+window.writeGuestCart = writeGuestCart;
+
+async function loadCart() {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+        cart = readGuestCart();
+        updateBadge();
+        return;
+    }
+    try {
+        await mergeGuestCart();
         const response = await fetch('/api/cart', { headers: authHeaders() });
         if (response.status === 401 || response.status === 403) {
-            cart = [];
+            localStorage.removeItem('accessToken');
+            cart = readGuestCart();
             updateBadge();
             return;
         }
@@ -33,18 +93,20 @@ async function loadCart() {
     }
 }
 
-/**
- * Добавляет товар в корзину через API.
- * @param {number} productId - ID товара
- * @param {number} quantity - количество
- */
-async function addToCart(productId, quantity = 1) {
+async function addToCart(productId, quantity = 1, stock = null) {
     const token = localStorage.getItem('accessToken');
-    if (!token) {
+    const existing = cart.find(item => item.productId === productId);
+    const already = existing ? existing.quantity : 0;
+    const knownStock = stock == null ? (existing ? existing.stock : null) : stock;
+    if (knownStock != null && already + quantity > knownStock) {
         alert(document.documentElement.lang === 'ru'
-            ? 'Пожалуйста, войдите, чтобы добавить товар в корзину.'
-            : 'Please log in to add items to your cart.');
-        window.location.href = '/login';
+            ? `На складе только ${knownStock} шт.`
+            : `Only ${knownStock} left in stock.`);
+        return;
+    }
+
+    if (!token) {
+        await addGuestItem(productId, quantity);
         return;
     }
 
@@ -55,12 +117,9 @@ async function addToCart(productId, quantity = 1) {
             body: JSON.stringify({ productId, quantity })
         });
 
-        if (response.status === 401 || response.status === 403) {
-            alert(document.documentElement.lang === 'ru'
-                ? 'Сессия истекла. Войдите снова.'
-                : 'Session expired. Please log in again.');
+        if (response.status === 401) {
             localStorage.removeItem('accessToken');
-            window.location.href = '/login';
+            await addGuestItem(productId, quantity);
             return;
         }
 
@@ -79,9 +138,40 @@ async function addToCart(productId, quantity = 1) {
     }
 }
 
-/**
- * Обновляет цифру на иконке корзины.
- */
+async function addGuestItem(productId, quantity) {
+    const response = await fetch(`/api/products/${productId}`);
+    if (!response.ok) {
+        alert(document.documentElement.lang === 'ru' ? 'Товар не найден' : 'Product not found');
+        return;
+    }
+    const product = await response.json();
+    const stock = Number(product.stockQuantity) || 0;
+    const items = readGuestCart();
+    const existing = items.find(item => item.productId === productId);
+    const already = existing ? existing.quantity : 0;
+    if (already + quantity > stock) {
+        alert(document.documentElement.lang === 'ru'
+            ? `На складе только ${stock} шт.`
+            : `Only ${stock} left in stock.`);
+        return;
+    }
+    if (existing) {
+        existing.quantity += quantity;
+    } else {
+        items.push({
+            productId,
+            title: product.title,
+            titleEn: product.titleEn,
+            price: Number(product.price),
+            quantity,
+            imageUrl: (product.images && product.images[0]) || '',
+            stock
+        });
+    }
+    writeGuestCart(items);
+    alert(document.documentElement.lang === 'ru' ? 'Добавлено!' : 'Added to cart!');
+}
+
 function updateBadge() {
     const badge = document.getElementById('cart-badge');
     if (badge) {
@@ -91,9 +181,6 @@ function updateBadge() {
     }
 }
 
-/**
- * При загрузке страницы подгружаем актуальную корзину.
- */
 document.addEventListener('DOMContentLoaded', () => {
     loadCart();
 });
