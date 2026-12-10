@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
-    <title>Login</title>
+    <title th:text="#{auth.sign_in}">Login</title>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" href="/css/product.css">
     <link rel="stylesheet" href="/css/auth.css">
@@ -11,19 +11,19 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main class="auth-container">
-    <h2>Sign in</h2>
+    <h2 th:text="#{auth.sign_in}">Sign in</h2>
     <form onsubmit="login(event)">
         <div class="form-group">
-            <label for="login-email">Email</label>
+            <label for="login-email" th:text="#{auth.email}">Email</label>
             <input type="email" id="login-email" required autocomplete="email">
         </div>
         <div class="form-group">
-            <label for="login-password">Password</label>
+            <label for="login-password" th:text="#{auth.password}">Password</label>
             <input type="password" id="login-password" required autocomplete="current-password">
         </div>
-        <button type="submit" class="btn">Sign in</button>
+        <button type="submit" class="btn" th:text="#{auth.sign_in}">Sign in</button>
     </form>
-    <p><a href="/registration">No account? Register</a></p>
+    <p><a href="/registration" th:text="#{auth.no_account}">No account? Register</a></p>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

@@ -48,4 +48,9 @@ public class CatalogController {
     public String showDeals() {
         return "deals";
     }
+
+    @GetMapping("/admin")
+    public String showAdmin() {
+        return "admin";
+    }
 }

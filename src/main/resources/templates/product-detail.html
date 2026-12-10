@@ -25,7 +25,7 @@
     <!-- ИНФОРМАЦИЯ -->
     <div class="details">
         <div class="badge-cat" id="product-category"></div>
-        <h1 id="product-name">Loading…</h1>
+        <h1 id="product-name" th:text="#{product.loading}">Loading…</h1>
         <div class="price-large" id="product-price">—</div>
         <p class="desc" id="product-description"></p>
 
@@ -35,12 +35,12 @@
                 <input type="number" value="1" id="qnt" readonly>
                 <button type="button" onclick="changeQty(1)">+</button>
             </div>
-            <button class="btn-primary add-btn" id="add-to-cart-btn">Add to Cart</button>
+            <button class="btn-primary add-btn" id="add-to-cart-btn" th:text="#{btn.add_to_cart}">Add to Cart</button>
         </div>
 
         <div class="accordion" id="specs-accordion" style="display:none">
             <details open>
-                <summary>Specs</summary>
+                <summary th:text="#{label.specs}">Specs</summary>
                 <div class="acc-content">
                     <p><b>Dimensions:</b> <span id="spec-dimensions"></span></p>
                     <p><b>Material:</b> <span id="spec-material"></span></p>

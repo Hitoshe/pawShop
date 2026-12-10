@@ -12,7 +12,7 @@
 <section class="hero">
     <div class="hero-text">
         <h1 th:text="#{nav.shop}">Shop All Products</h1>
-        <p>Discover the best products for your furry friends</p>
+        <p th:text="#{catalog.subtitle}">Discover the best products for your furry friends</p>
     </div>
 </section>
 
@@ -20,28 +20,28 @@
     <!-- БОКОВАЯ ПАНЕЛЬ ФИЛЬТРОВ -->
     <aside class="sidebar">
         <form id="filterForm">
-            <h3 class="sidebar-title">Filters</h3>
+            <h3 class="sidebar-title" th:text="#{filter.title}">Filters</h3>
 
             <div class="filter-section">
-                <h4 class="section-title">Search</h4>
+                <h4 class="section-title" th:text="#{filter.search}">Search</h4>
                 <div class="input-wrapper search-wrap">
                     <input type="text" name="search" th:placeholder="${#locale.language == 'ru' ? 'Название товара' : 'Product name'}" autocomplete="off">
                 </div>
             </div>
 
             <div class="filter-section">
-                <h4 class="section-title">Pet</h4>
+                <h4 class="section-title" th:text="#{filter.pet}">Pet</h4>
                 <div class="pet-list" id="petFilters">
-                    <button type="button" class="pet-chip active" data-category="">All</button>
-                    <button type="button" class="pet-chip" data-category="Dogs">Dogs</button>
-                    <button type="button" class="pet-chip" data-category="Cats">Cats</button>
-                    <button type="button" class="pet-chip" data-category="Other">Other</button>
+                    <button type="button" class="pet-chip active" data-category="" th:text="#{filter.all}">All</button>
+                    <button type="button" class="pet-chip" data-category="Dogs" th:text="#{filter.dogs}">Dogs</button>
+                    <button type="button" class="pet-chip" data-category="Cats" th:text="#{filter.cats}">Cats</button>
+                    <button type="button" class="pet-chip" data-category="Other" th:text="#{filter.other}">Other</button>
                 </div>
             </div>
 
             <!-- Секция рейтинга -->
             <div class="filter-section">
-                <h4 class="section-title">Rating</h4>
+                <h4 class="section-title" th:text="#{filter.rating}">Rating</h4>
                 <div class="checkbox-list">
                     <label class="custom-checkbox">
                         <input type="checkbox" name="ratings" value="5">
@@ -68,7 +68,7 @@
 
             <!-- Секция цены -->
             <div class="filter-section">
-                <h4 class="section-title">Price Range</h4>
+                <h4 class="section-title" th:text="#{filter.price}">Price Range</h4>
                 <div class="price-container">
                     <div class="price-field">
                         <span class="field-label">Min</span>
@@ -99,13 +99,13 @@
             <div class="sort">
                 <span th:text="#{sort.label}">Sort by:</span>
                 <select name="sortBy" id="sortBySelector">
-                    <option value="name">Name (A-Z)</option>
-                    <option value="price">Price</option>
-                    <option value="rating">Rating</option>
+                    <option value="name" th:text="#{sort.name}">Name</option>
+                    <option value="price" th:text="#{sort.price}">Price</option>
+                    <option value="rating" th:text="#{sort.rating}">Rating</option>
                 </select>
                 <select name="direction" id="directionSelector">
-                    <option value="asc">↑ Low to High</option>
-                    <option value="desc">↓ High to Low</option>
+                    <option value="asc" th:text="#{sort.asc}">Low to High</option>
+                    <option value="desc" th:text="#{sort.desc}">High to Low</option>
                 </select>
             </div>
         </div>
