@@ -498,10 +498,114 @@
     font-size: 0.95rem;
 }
 .pagination .page-btn.active {
-    background: #4a7c59;
+    background: linear-gradient(90deg, #FF6A00, #EE2A7B);
     color: #ffffff;
-    border-color: #4a7c59;
+    border-color: transparent;
 }
 .pagination .page-btn:hover:not(.active) {
-    border-color: #4a7c59;
+    border-color: #FF6A00;
+}
+
+.search-wrap input {
+    width: 100%;
+}
+
+.pet-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pet-chip {
+    border: 1px solid #E5E7EB;
+    background: #F9FAFB;
+    color: #111827;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.pet-chip:hover {
+    transform: translateY(-2px);
+    border-color: #FF6A00;
+}
+
+.pet-chip.active {
+    background: linear-gradient(90deg, #FF6A00, #EE2A7B);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 16px rgba(255, 106, 0, 0.28);
+}
+
+.card {
+    animation: cardIn 0.45s ease both;
+}
+
+.img-wrapper img {
+    transition: transform 0.45s ease;
+}
+
+.card:hover .img-wrapper img {
+    transform: scale(1.06);
+}
+
+.toolbar,
+.sidebar,
+.hover-card,
+.page-btn {
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+}
+
+@keyframes cardIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+[data-theme='dark'] .sidebar,
+[data-theme='dark'] .toolbar,
+[data-theme='dark'] .card,
+[data-theme='dark'] .card-body,
+[data-theme='dark'] .hover-card,
+[data-theme='dark'] .img-wrapper {
+    background: var(--card-bg);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+[data-theme='dark'] .sidebar-title,
+[data-theme='dark'] .section-title,
+[data-theme='dark'] .hover-card h4,
+[data-theme='dark'] .card-body h4,
+[data-theme='dark'] .field-label,
+[data-theme='dark'] .custom-checkbox {
+    color: var(--text);
+}
+
+[data-theme='dark'] .input-wrapper,
+[data-theme='dark'] .sort select,
+[data-theme='dark'] .pet-chip,
+[data-theme='dark'] .pagination .page-btn {
+    background: #2a2a2a;
+    color: var(--text);
+    border-color: var(--border);
+}
+
+[data-theme='dark'] .input-wrapper input {
+    color: var(--text);
+}
+
+[data-theme='dark'] .pet-chip.active,
+[data-theme='dark'] .pagination .page-btn.active {
+    background: linear-gradient(90deg, #FF6A00, #EE2A7B);
+    color: #fff;
+    border-color: transparent;
 }

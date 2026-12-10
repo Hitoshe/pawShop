@@ -8,7 +8,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentPage = 1;
     const pageSize = 12;
-    let priceFilterTouched = false;
+    let selectedCategory = new URLSearchParams(window.location.search).get('category') || '';
+
+    document.querySelectorAll('#petFilters .pet-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.category === selectedCategory);
+        chip.addEventListener('click', () => {
+            selectedCategory = chip.dataset.category || '';
+            document.querySelectorAll('#petFilters .pet-chip').forEach(item => {
+                item.classList.toggle('active', item === chip);
+            });
+            const url = new URL(window.location.href);
+            if (selectedCategory) url.searchParams.set('category', selectedCategory);
+            else url.searchParams.delete('category');
+            history.replaceState(null, '', url);
+            fetchProducts(1);
+        });
+    });
 
     async function fetchProducts(page = currentPage) {
         currentPage = page;
@@ -19,20 +34,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const maxPriceInput = filterForm.querySelector('[name="maxPrice"]');
         const ratingsCheckboxes = filterForm.querySelectorAll('[name="ratings"]:checked');
 
-        const category = new URLSearchParams(window.location.search).get('category');
-        if (category) params.append('category', category);
+        if (selectedCategory) params.append('category', selectedCategory);
         if (searchInput && searchInput.value.trim()) params.append('search', searchInput.value.trim());
-        if (priceFilterTouched) {
-            if (minPriceInput && minPriceInput.value.trim()) {
-                params.append('min_price', minPriceInput.value.replace(',', '.'));
-            }
-            if (maxPriceInput && maxPriceInput.value.trim()) {
-                params.append('max_price', maxPriceInput.value.replace(',', '.'));
-            }
+        if (minPriceInput && minPriceInput.value.trim()) {
+            params.append('min_price', minPriceInput.value.replace(',', '.'));
+        }
+        if (maxPriceInput && maxPriceInput.value.trim()) {
+            params.append('max_price', maxPriceInput.value.replace(',', '.'));
         }
         if (ratingsCheckboxes.length > 0) {
-            const ratings = Array.from(ratingsCheckboxes).map(cb => parseInt(cb.value, 10));
-            params.append('min_rating', Math.min(...ratings));
+            params.append('min_rating', ratingsCheckboxes[0].value);
         }
         if (sortBySelect && sortBySelect.value && sortBySelect.value !== 'name') {
             params.append('sort_by', sortBySelect.value);
@@ -92,12 +103,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        items.forEach(product => {
+        items.forEach((product, index) => {
             const image = product.images && product.images.length > 0 ? product.images[0] : '';
             const title = escapeHtml(product.title);
             const price = money(product.price);
             grid.innerHTML += `
-                <div class="card">
+                <div class="card" style="animation-delay:${index * 45}ms">
                     <div class="img-wrapper">
                         <a href="/product/${product.id}">
                             <img src="${escapeHtml(image)}" alt="${title}">
@@ -136,13 +147,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    filterForm.addEventListener('input', (e) => {
-        if (e.target.name === 'minPrice' || e.target.name === 'maxPrice') {
-            priceFilterTouched = true;
+    filterForm.addEventListener('change', (e) => {
+        if (e.target.name === 'ratings' && e.target.checked) {
+            filterForm.querySelectorAll('[name="ratings"]').forEach(box => {
+                if (box !== e.target) box.checked = false;
+            });
         }
-        if (e.target.type === 'text') {
+    });
+
+    filterForm.addEventListener('input', (e) => {
+        if (e.target.type === 'text' || e.target.name === 'search') {
             clearTimeout(window.filterTimer);
-            window.filterTimer = setTimeout(() => fetchProducts(1), 500);
+            window.filterTimer = setTimeout(() => fetchProducts(1), 350);
         } else {
             fetchProducts(1);
         }

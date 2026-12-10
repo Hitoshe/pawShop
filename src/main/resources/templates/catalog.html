@@ -22,6 +22,23 @@
         <form id="filterForm">
             <h3 class="sidebar-title">Filters</h3>
 
+            <div class="filter-section">
+                <h4 class="section-title">Search</h4>
+                <div class="input-wrapper search-wrap">
+                    <input type="text" name="search" placeholder="Название товара" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h4 class="section-title">Pet</h4>
+                <div class="pet-list" id="petFilters">
+                    <button type="button" class="pet-chip active" data-category="">All</button>
+                    <button type="button" class="pet-chip" data-category="Dogs">Dogs</button>
+                    <button type="button" class="pet-chip" data-category="Cats">Cats</button>
+                    <button type="button" class="pet-chip" data-category="Other">Other</button>
+                </div>
+            </div>
+
             <!-- Секция рейтинга -->
             <div class="filter-section">
                 <h4 class="section-title">Rating</h4>
