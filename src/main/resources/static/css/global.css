@@ -1,23 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap');
 
 :root {
-    --primary: #FF6A00;
-    --primary-grad: linear-gradient(90deg, #FF6A00 0%, #FF0080 100%);
-    --bg: #ffffff;
-    --text: #0A1121;
-    --card-bg: #ffffff;
-    --footer-bg: #0A1121;
-    --border: #eceef0;
-    --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --primary: #C6A36A;
+    --primary-grad: linear-gradient(135deg, #3A2A1C 0%, #14110E 100%);
+    --bg: #100E0C;
+    --text: #F3EADF;
+    --card-bg: #1B1714;
+    --footer-bg: #0C0A09;
+    --border: rgba(198, 163, 106, 0.32);
+    --shadow: 0 24px 50px rgba(0, 0, 0, 0.38);
+    --gold: #C6A36A;
+    --cream: #F3EADF;
 }
 
 /* Темная тема */
 [data-theme='dark'] {
-    --bg: #121212;
-    --text: #ffffff;
-    --card-bg: #1e1e1e;
-    --border: #333333;
-    --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    --bg: #070605;
+    --text: #F6F1E8;
+    --card-bg: #120F0C;
+    --border: rgba(198, 163, 106, 0.22);
+    --shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    background-color: #070605;
+    background-image: radial-gradient(800px 380px at 0% 0%, rgba(198, 163, 106, 0.08), transparent 60%);
 }
 
 * { box-sizing: border-box; }
@@ -25,17 +29,22 @@
 body {
     margin: 0; font-family: 'Inter', sans-serif;
     background-color: var(--bg); color: var(--text);
-    transition: background 0.3s, color 0.3s;
-    line-height: 1.6;
+    background-image:
+        radial-gradient(900px 480px at 100% -10%, rgba(198, 163, 106, 0.14), transparent 52%),
+        radial-gradient(720px 420px at -10% 30%, rgba(92, 54, 28, 0.28), transparent 58%);
+    background-attachment: fixed;
+    transition: background 0.45s, color 0.45s;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
 }
 
 /* HEADER из Figma */
 .header {
-    background: var(--bg);
+    background: rgba(12, 10, 9, 0.92);
+    backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--border);
     position: sticky; top: 0; z-index: 1000;
-    padding: 15px 8%;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    padding: 14px 8%;
 }
 
 .header-content {
@@ -43,21 +52,113 @@ body {
     max-width: 1440px; margin: 0 auto;
 }
 
-.logo img { height: 45px; display: block; }
+.logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none; color: var(--cream);
+}
+.mascot-mark {
+    width: 52px; height: 52px; object-fit: cover;
+    border: 1px solid var(--gold); border-radius: 50%;
+}
+.wordmark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--cream);
+}
+.wordmark span { color: var(--gold); }
 
 .nav a {
     margin: 0 20px; text-decoration: none;
-    color: var(--text); font-weight: 500; font-size: 15px;
+    color: var(--text); font-weight: 500; font-size: 12px;
+    letter-spacing: 0.16em; text-transform: uppercase;
     transition: color 0.2s;
 }
 .nav a:hover { color: var(--primary); }
+#nav-admin[hidden] { display: none !important; }
 
-.actions { display: flex; align-items: center; gap: 20px; }
+.actions { display: flex; align-items: center; gap: 16px; }
+
+.account-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lang-switch {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+}
+
+.lang-switch a {
+    min-width: 36px;
+    padding: 6px 8px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1;
+}
+
+.lang-switch a.is-active {
+    background: #1C1915;
+    color: #F6F1E8;
+}
+
+.account-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid #1C1915;
+    background: #1C1915;
+    color: #F6F1E8;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: none;
+    cursor: pointer;
+}
+
+.account-btn-quiet {
+    background: transparent;
+    color: var(--text);
+}
+
+.account-btn:hover { background: #3A3128; color: #F6F1E8; }
+.account-btn-quiet:hover { background: transparent; color: var(--primary); }
+#nav-login[hidden],
+#nav-logout[hidden] { display: none !important; }
+
+[data-theme='dark'] .lang-switch a.is-active {
+    background: var(--gold);
+    color: #1C1915;
+}
+[data-theme='dark'] .account-btn {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: #1C1915;
+}
+[data-theme='dark'] .account-btn-quiet {
+    background: transparent;
+    color: #F6F1E8;
+    border-color: #3A3128;
+}
 
 #theme-toggle {
-    background: none; border: 1px solid var(--border);
+    background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
     cursor: pointer; font-size: 18px; padding: 5px 10px; border-radius: 8px;
+    transition: transform 0.35s ease, background 0.3s ease, border-color 0.3s ease;
 }
+#theme-toggle:hover { transform: rotate(-12deg) scale(1.08); }
+#theme-toggle:active { transform: rotate(18deg) scale(0.94); }
 
 .cart-btn { position: relative; text-decoration: none; }
 .badge {
@@ -68,11 +169,12 @@ body {
 
 /* Кнопки */
 .btn-primary {
-    background: var(--primary-grad); color: white;
-    border: none; padding: 12px 24px; border-radius: 10px;
-    font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+    background: transparent; color: #E8D5A3;
+    border: 1px solid #C6A36A; padding: 16px 28px; border-radius: 0;
+    font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; font-size: 12px;
+    cursor: pointer; transition: background 0.2s, color 0.2s;
 }
-.btn-primary:hover { opacity: 0.9; }
+.btn-primary:hover { background: #C6A36A; color: #1A140F; }
 
 /* FOOTER */
 .footer {
@@ -87,14 +189,11 @@ body {
 .footer a { color: #999; text-decoration: none; display: block; margin-bottom: 12px; }
 .footer a:hover { color: #fff; }
 
-/* Когда у body есть атрибут dark, мы инвертируем цвета логотипа */
-[data-theme='dark'] .logo img {
-    filter: invert(1) brightness(2); /* Делает черный текст белым */
-}
-
-/* Также поправим иконку корзины, если она тоже темная */
-[data-theme='dark'] .cart-btn img {
-    filter: invert(1);
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
 }
 
 .footer-bottom {
@@ -135,15 +234,15 @@ body {
 }
 
 .footer-brand img {
-    filter: invert(1) brightness(2);
+    border-radius: 50%;
 }
 
 .sidebar .btn-primary {
     width: 100%;
     margin-top: 10px;
-    background: linear-gradient(90deg, #FF6A00 0%, #EE2A7B 100%);
-    border: none;
-    box-shadow: 0 4px 12px rgba(238, 42, 123, 0.2);
+    background: transparent;
+    border: 1px solid #C6A36A;
+    box-shadow: none;
 }
 
 .header-content {
@@ -163,22 +262,60 @@ body {
 
 /* Фикс для розового баннера (Hero) - чтобы он был как в Figma */
 .hero {
-    background: linear-gradient(90deg, #FF6A00 0%, #EE2A7B 100%);
-    color: white;
-    padding: 80px 10%; /* Больше отступов */
-    margin-bottom: 50px;
+    background:
+        linear-gradient(90deg, rgba(12, 10, 9, 0.2) 0%, rgba(12, 10, 9, 0.78) 58%, rgba(12, 10, 9, 0.92) 100%),
+        url('/images/doberman-hero.jpg') center 30% / cover no-repeat;
+    color: #F6F1E8;
+    min-height: 460px;
+    padding: 110px 10% 88px;
+    margin-bottom: 56px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(198, 163, 106, 0.35);
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    left: 10%;
+    bottom: 42px;
+    width: 72px;
+    height: 1px;
+    background: var(--gold);
+    pointer-events: none;
+}
+
+.hero-text { position: relative; z-index: 1; animation: heroText 0.7s ease both; }
+
+@keyframes heroShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@keyframes heroGlow {
+    0%, 100% { transform: translate3d(-8%, 0, 0); opacity: 0.45; }
+    50% { transform: translate3d(12%, 6%, 0); opacity: 0.8; }
+}
+
+@keyframes heroText {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
 }
 
 .hero h1 {
-    font-size: 48px;
-    font-weight: 800;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
     margin: 0;
 }
 
 .hero p {
-    font-size: 18px;
-    opacity: 0.9;
-    margin-top: 10px;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #D9CBB6;
+    margin-top: 14px;
 }
 
 .cart-btn svg {
@@ -326,11 +463,11 @@ body {
 }
 
 .newsletter-form button {
-    background: #FF6A00; /* Чистый оранжевый */
-    color: white;
+    background: var(--gold);
+    color: #1C1915;
     border: none;
     padding: 0 15px;
-    border-radius: 6px;
+    border-radius: 0;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -339,7 +476,7 @@ body {
 }
 
 .newsletter-form button:hover {
-    background: #e65f00;
+    background: #d8bf96;
 }
 
 /* Нижняя панель */
@@ -373,7 +510,6 @@ body {
 /* ИНВЕРСИЯ ЛОГОТИПА В ФУТЕРЕ */
 /* Так как футер всегда темный, логотип внутри него всегда инвертируем в белый */
 .footer-logo-img {
-    filter: invert(1) brightness(2);
     height: 40px;
     margin-bottom: 20px;
 }
@@ -389,10 +525,7 @@ body {
     transform: translateY(-3px);
 }
 
-/* Если логотип в шапке (header) тоже черный, то для темной темы инвертируем и его */
-[data-theme='dark'] .logo img {
-    filter: invert(1) brightness(2);
-}
+[data-theme='dark'] .header { background: rgba(7, 6, 5, 0.94); }
 
 /* Адаптивность для мобилок */
 @media (max-width: 1024px) {

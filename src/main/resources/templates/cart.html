@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <title th:text="#{cart.title} ?: 'Shopping Bag'">Cart</title>
@@ -13,15 +13,15 @@
     <!-- Верхняя часть: Заголовок и Шаги -->
     <div class="cart-header-section">
         <div class="title-group">
-            <h1 class="magenta-title">Shopping Bag</h1>
+            <h1 class="magenta-title" th:text="#{cart.title}">Shopping Bag</h1>
             <p id="ready-count">0 items ready for checkout</p>
         </div>
         <div class="cart-steps">
-            <div class="step active"><span class="step-num">1</span> Cart</div>
+            <div class="step active"><span class="step-num">1</span> <span th:text="#{cart.step_cart}">Cart</span></div>
             <div class="step-divider">❯</div>
-            <div class="step"><span class="step-num">2</span> Checkout</div>
+            <div class="step"><span class="step-num">2</span> <span th:text="#{cart.step_checkout}">Checkout</span></div>
             <div class="step-divider">❯</div>
-            <div class="step"><span class="step-num">3</span> Complete</div>
+            <div class="step"><span class="step-num">3</span> <span th:text="#{cart.step_complete}">Complete</span></div>
         </div>
     </div>
 
@@ -29,10 +29,10 @@
     <div class="free-shipping-banner" id="shipping-banner">
         <div class="banner-left">
             <span class="tag-icon">🏷️</span>
-            <span>Free shipping on orders over <b>$50</b></span>
+            <span th:text="#{cart.shipping_banner}">Free shipping on orders over $50</span>
         </div>
         <div class="banner-right">
-            <span class="qualified">✔ Qualified!</span>
+            <span class="qualified" th:text="#{cart.qualified}">Qualified!</span>
         </div>
     </div>
 
@@ -45,31 +45,31 @@
         <!-- Правая часть: Итоги заказа -->
         <aside class="order-summary-card">
             <div class="summary-header">
-                <h3>Order Summary</h3>
+                <h3 th:text="#{cart.summary}">Order Summary</h3>
                 <p id="summary-count">0 items in your bag</p>
             </div>
 
             <div class="summary-body">
                 <div class="promo-section">
-                    <label><span class="tag-icon">🏷️</span> Promo Code</label>
+                    <label><span class="tag-icon">🏷️</span> <span th:text="#{cart.promo}">Promo Code</span></label>
                     <div class="promo-input-group">
-                        <input type="text" id="promo-input" placeholder="Enter code">
-                        <button onclick="applyPromo()" class="btn-dark">Apply</button>
+                        <input type="text" id="promo-input" th:placeholder="#{cart.promo_placeholder}">
+                        <button onclick="applyPromo()" class="btn-dark" th:text="#{cart.apply}">Apply</button>
                     </div>
                 </div>
 
                 <div class="calculation-rows">
                     <div class="calc-row">
-                        <span>Subtotal</span>
+                        <span th:text="#{cart.subtotal}">Subtotal</span>
                         <span id="subtotal" class="bold-val">$0.00</span>
                     </div>
                     <div class="calc-row">
-                        <span>Tax (8%)</span>
+                        <span th:text="#{cart.tax}">Tax (8%)</span>
                         <span id="tax-val" class="bold-val">$0.00</span>
                     </div>
                     <hr>
                     <div class="calc-row total-row">
-                        <strong>Total</strong>
+                        <strong th:text="#{cart.total}">Total</strong>
                         <strong id="final-total" class="orange-text">$0.00</strong>
                     </div>
                 </div>
@@ -79,24 +79,24 @@
                     <div class="info-item blue-bg">
                         <div class="info-icon">🕒</div>
                         <div class="info-text">
-                            <b>Delivery Time</b>
-                            <span>3-5 business days</span>
+                            <b th:text="#{cart.delivery}">Delivery Time</b>
+                            <span th:text="#{cart.delivery_time}">3-5 business days</span>
                         </div>
                     </div>
                     <div class="info-item purple-bg">
                         <div class="info-icon">📍</div>
                         <div class="info-text">
-                            <b>Shipping to</b>
-                            <span>123 Main St, New York...</span>
+                            <b th:text="#{cart.shipping_to}">Shipping to</b>
+                            <span th:text="#{cart.address}">123 Main St, New York...</span>
                         </div>
                     </div>
                 </div>
 
                 <button class="btn-checkout-gradient" onclick="checkout()">
-                    <span class="btn-icon">💳</span> Proceed to Checkout
+                    <span class="btn-icon">💳</span> <span th:text="#{cart.checkout}">Proceed to Checkout</span>
                 </button>
 
-                <a href="/" class="continue-link">← Continue Shopping</a>
+                <a href="/" class="continue-link" th:text="#{cart.continue}">Continue Shopping</a>
             </div>
         </aside>
     </div>

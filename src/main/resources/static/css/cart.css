@@ -185,17 +185,17 @@
 
 /* Цвета из макета */
 :root {
-    --magenta: #EE2A7B;
-    --orange: #FF6A00;
-    --light-orange: #FFF5F0;
-    --gray-bg: #F9FAFB;
+    --magenta: #1A1714;
+    --orange: #8C6A3D;
+    --light-orange: #F3EDE3;
+    --gray-bg: #F6F3EE;
 }
 
 .cart-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; font-family: 'Inter', sans-serif; }
 
 /* Заголовок и Степпер */
 .cart-header-section { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; }
-.magenta-title { color: var(--magenta); font-size: 32px; font-weight: 800; margin: 0; }
+.magenta-title { color: var(--magenta); font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 500; margin: 0; }
 .cart-steps { display: flex; align-items: center; gap: 15px; }
 .step { display: flex; align-items: center; gap: 8px; color: #ccc; font-weight: 600; font-size: 14px; }
 .step.active { color: #333; }
@@ -233,7 +233,7 @@
 
 /* Правая панель (Summary) */
 .order-summary-card { background: white; border-radius: 25px; overflow: hidden; border: 1px solid #eee; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
-.summary-header { background: linear-gradient(90deg, var(--orange), var(--magenta)); padding: 25px; color: white; }
+.summary-header { background: #141210; padding: 25px; color: #F6F1E8; }
 .summary-header h3 { margin: 0; font-size: 20px; }
 .summary-header p { margin: 5px 0 0; opacity: 0.8; font-size: 13px; }
 .summary-body { padding: 25px; }
@@ -248,11 +248,11 @@
 .purple-bg { background: #FAF5FF; color: #5B21B6; }
 
 .btn-checkout-gradient {
-    width: 100%; border: none; padding: 18px; border-radius: 12px;
-    background: linear-gradient(90deg, var(--orange), var(--magenta));
-    color: white; font-weight: 800; font-size: 16px; cursor: pointer;
-    box-shadow: 0 4px 15px rgba(238, 42, 123, 0.3);
+    width: 100%; border: none; padding: 18px; border-radius: 0;
+    background: #1C1915;
+    color: #F6F1E8; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; font-size: 12px; cursor: pointer;
 }
+.item-qty-controls button:disabled { opacity: 0.3; cursor: not-allowed; }
 .continue-link { display: block; text-align: center; margin-top: 20px; color: #999; text-decoration: none; font-size: 14px; }
 
 

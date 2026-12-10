@@ -15,7 +15,7 @@ public record CreateProductRequest(
         @NotBlank @Size(max = 2000) String description,
         @NotNull @DecimalMin("0.01") BigDecimal price,
         @DecimalMin("0.00") @DecimalMax("5.00") BigDecimal rating,
-        @NotNull @Size(min = 3) List<String> images,
+        List<String> images,
         @NotNull @Min(0) Long stockQuantity
 ) {
 }

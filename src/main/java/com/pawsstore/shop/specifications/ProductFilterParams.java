@@ -15,38 +15,35 @@ public record ProductFilterParams(
         @BindParam("search") String search,
         @BindParam("min_price") BigDecimal minPrice,
         @BindParam("max_price") BigDecimal maxPrice,
-        @BindParam("min_rating") BigDecimal minRating
+        @BindParam("min_rating") BigDecimal minRating,
+        @BindParam("category") String category
 ) {
     public Pageable toPageable() {
-
-        int pageSize = size == null ? 12 : Math.max(12, size);
-
+        int pageSize = size == null ? 12 : Math.max(1, size);
         int pageNumber = page == null ? 0 : Math.max(page - 1, 0);
-
         String field = switch (sortBy != null ? sortBy : "createdAt") {
             case "price" -> "price";
-            case "title" -> "title";
+            case "title", "name" -> "title";
+            case "rating" -> "rating";
             default -> "createdAt";
         };
-
         Sort.Direction direction = "desc".equalsIgnoreCase(order)
                 ? Sort.Direction.DESC
                 : Sort.Direction.ASC;
         Sort sort = Sort.by(direction, field);
-
         return PageRequest.of(pageNumber, pageSize, sort);
     }
 
     @Override
     public String toString() {
-        return
-                "page=" + page +
+        return "page=" + page +
                 "&sort_by=" + sortBy +
                 "&order=" + order +
                 "&size=" + size +
-                "&search=" + search  +
+                "&search=" + search +
                 "&min_price=" + minPrice +
                 "&max_price=" + maxPrice +
-                "&min_rating=" + minRating;
+                "&min_rating=" + minRating +
+                "&category=" + category;
     }
 }

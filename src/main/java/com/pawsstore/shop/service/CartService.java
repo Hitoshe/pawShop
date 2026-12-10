@@ -44,7 +44,9 @@ public class CartService {
 
     public CartResponse getCart(String email) {
         User user = currentUser(email);
-        return toResponse(getOrCreateCart(user));
+        Cart cart = getOrCreateCart(user);
+        reconcile(cart.getId());
+        return toResponse(cart);
     }
 
     public CartResponse addItem(String email, AddCartItemRequest request) {
@@ -69,6 +71,7 @@ public class CartService {
         }
         item.setQuantity(quantity);
         cartItemRepository.save(item);
+        reconcile(cart.getId());
         return toResponse(cart);
     }
 
@@ -81,6 +84,7 @@ public class CartService {
         assertInStock(item.getProduct(), request.quantity());
         item.setQuantity(request.quantity());
         cartItemRepository.save(item);
+        reconcile(item.getCart().getId());
         return toResponse(item.getCart());
     }
 
@@ -90,7 +94,6 @@ public class CartService {
         cartItemRepository.delete(item);
     }
 
-    @Transactional(readOnly = true)
     public PromoApplicationResponse applyPromo(String email, ApplyPromoRequest request) {
         User user = currentUser(email);
         PromoCode promo = promoCodeRepository.findByCodeIgnoreCase(request.code().trim())
@@ -98,7 +101,10 @@ public class CartService {
                 .orElseThrow(() -> new InvalidPromoCodeException("Промокод не найден или не активен"));
 
         BigDecimal subtotal = cartRepository.findByUserId(user.getId())
-                .map(cart -> toResponse(cart).subtotal())
+                .map(cart -> {
+                    reconcile(cart.getId());
+                    return toResponse(cart).subtotal();
+                })
                 .orElse(CartMapper.money(BigDecimal.ZERO));
         BigDecimal discount = subtotal
                 .multiply(promo.getDiscountPercentage())
@@ -132,6 +138,21 @@ public class CartService {
             throw new CartAccessDeniedException("Нельзя изменять чужую корзину");
         }
         return item;
+    }
+
+    private void reconcile(Long cartId) {
+        for (CartItem item : cartItemRepository.findAllWithProductByCartId(cartId)) {
+            Product product = item.getProduct();
+            long stock = product.getStockQuantity() == null ? 0 : product.getStockQuantity();
+            if (product.getDeletedAt() != null || stock <= 0) {
+                cartItemRepository.delete(item);
+                continue;
+            }
+            if (item.getQuantity() > stock) {
+                item.setQuantity((int) Math.min(stock, Integer.MAX_VALUE));
+                cartItemRepository.save(item);
+            }
+        }
     }
 
     private void assertInStock(Product product, int quantity) {

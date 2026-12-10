@@ -39,7 +39,26 @@ public final class CartMapper {
                 item.getProduct().getTitle(),
                 price,
                 item.getQuantity(),
-                money(lineTotal)
+                money(lineTotal),
+                firstImage(item),
+                item.getProduct().getTitleEn(),
+                stock(item)
         );
+    }
+
+    private static Integer stock(CartItem item) {
+        Long stock = item.getProduct().getStockQuantity();
+        if (stock == null || stock < 0) {
+            return 0;
+        }
+        return stock > Integer.MAX_VALUE ? Integer.MAX_VALUE : stock.intValue();
+    }
+
+    private static String firstImage(CartItem item) {
+        List<String> images = item.getProduct().getImages();
+        if (images == null || images.isEmpty()) {
+            return null;
+        }
+        return images.get(0);
     }
 }

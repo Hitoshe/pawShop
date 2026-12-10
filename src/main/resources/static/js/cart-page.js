@@ -1,155 +1,314 @@
-/**
- * ГЛОБАЛЬНЫЕ ЭЛЕМЕНТЫ ИНТЕРФЕЙСА
- */
 const itemsContainer = document.getElementById('cart-items');
 const subtotalEl = document.getElementById('subtotal');
-const taxEl = document.getElementById('tax-val');             // Добавили для налога
+const taxEl = document.getElementById('tax-val');
 const totalEl = document.getElementById('final-total');
 const discountRow = document.getElementById('discount-row');
 const discountValEl = document.getElementById('discount-val');
-
-// Новые элементы для счетчиков и баннера
 const readyCountEl = document.getElementById('ready-count');
 const summaryCountEl = document.getElementById('summary-count');
 const shippingBanner = document.getElementById('shipping-banner');
 
-let isDiscountApplied = false;
+const TAX_RATE = 0.08;
 
-/**
- * 1. ОТРИСОВКА СПИСКА ТОВАРОВ
- */
+let currentCart = null;
+let promoCode = null;
+let appliedDiscount = 0;
+
+function authHeaders() {
+    const token = localStorage.getItem('accessToken');
+    return token
+        ? { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+        : { 'Content-Type': 'application/json' };
+}
+
+function money(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number.toFixed(2) : '0.00';
+}
+
+async function loadCartPage() {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+        currentCart = window.guestCartView ? window.guestCartView() : { items: [], subtotal: 0 };
+        renderCart();
+        updateSummary();
+        updateBadgeFromCart();
+        return;
+    }
+    if (window.mergeGuestCart) await window.mergeGuestCart();
+
+    try {
+        const response = await fetch('/api/cart', { headers: authHeaders() });
+        if (response.status === 401 || response.status === 403) {
+            localStorage.removeItem('accessToken');
+            currentCart = window.guestCartView();
+            renderCart();
+            updateSummary();
+            updateBadgeFromCart();
+            return;
+        }
+        if (!response.ok) throw new Error('Ошибка загрузки корзины');
+        currentCart = await response.json();
+        await refreshPromo();
+        renderCart();
+        updateSummary();
+        updateBadgeFromCart();
+    } catch (e) {
+        console.error(e);
+        if (itemsContainer) {
+            itemsContainer.innerHTML = `<p class="error">${e.message}</p>`;
+        }
+    }
+}
+
 function renderCart() {
     if (!itemsContainer) return;
-
     itemsContainer.innerHTML = '';
 
-    if (cart.length === 0) {
+    const items = currentCart && currentCart.items ? currentCart.items : [];
+    if (items.length === 0) {
         itemsContainer.innerHTML = `
-            <div class="cart-empty" style="text-align: center; padding: 40px; grid-column: span 2;">
+            <div class="cart-empty" style="text-align: center; padding: 40px;">
                 <h2>${document.documentElement.lang === 'ru' ? 'Ваша корзина пуста' : 'Your bag is empty'}</h2>
-                <a href="/" class="btn-primary" style="display:inline-block; margin-top:20px; text-decoration:none;">
+                <a href="/" class="btn-primary" style="display:inline-block; margin-top:20px; text-decoration:none; color:#fff; padding:12px 20px; border-radius:12px;">
                    ${document.documentElement.lang === 'ru' ? 'Вернуться в магазин' : 'Continue Shopping'}
                 </a>
             </div>`;
-        updateSummary();
         return;
     }
 
-    cart.forEach((item, index) => {
-        // Расчет цены для конкретной позиции
-        const itemTotal = (item.price * item.quantity).toFixed(2);
-
+    items.forEach((item, index) => {
+        const lineTotal = money(item.lineTotal != null ? item.lineTotal : item.price * item.quantity);
+        const unit = money(item.price);
+        const image = item.imageUrl ? escapeHtml(item.imageUrl) : '';
+        const english = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+        const title = escapeHtml((english && item.titleEn) ? item.titleEn : item.title);
+        const stock = Number(item.stock);
+        const atStock = Number.isFinite(stock) && item.quantity >= stock;
         itemsContainer.innerHTML += `
             <div class="cart-item">
-                <img src="${item.img}" alt="${item.name}">
+                <img src="${image}" alt="${title}">
                 <div class="item-details">
-                    <h4>${item.name}</h4>
-                    <p style="color: #999; font-size: 13px;">${document.documentElement.lang === 'ru' ? 'Товары для животных' : 'Pet Supplies'}</p>
+                    <h4>${title}</h4>
+                    <p>${document.documentElement.lang === 'ru' ? 'Товары для животных' : 'Pet Supplies'}</p>
                 </div>
                 <div class="item-qty-controls">
-                    <button onclick="updateQty(${index}, -1)">-</button>
+                    <button type="button" onclick="updateQty(${index}, -1)">−</button>
                     <span>${item.quantity}</span>
-                    <button onclick="updateQty(${index}, 1)">+</button>
+                    <button type="button" onclick="updateQty(${index}, 1)" ${atStock ? 'disabled' : ''}>+</button>
                 </div>
-                <!-- Блок цены: общая сумма и цена за штуку -->
-                <div class="item-price-block" style="text-align: right; padding: 0 20px; min-width: 120px;">
-                    <span style="display: block; font-size: 18px; font-weight: 800; color: #FF6A00;">$${itemTotal}</span>
-                    <span style="font-size: 12px; color: #999;">$${item.price.toFixed(2)} ${document.documentElement.lang === 'ru' ? 'каждый' : 'each'}</span>
+                <div class="item-price-block">
+                    <span class="main-price">$${lineTotal}</span>
+                    <span class="unit-price">$${unit} ${document.documentElement.lang === 'ru' ? 'каждый' : 'each'}</span>
                 </div>
-                <button class="remove-btn" onclick="removeItem(${index})">🗑️</button>
+                <button class="remove-btn" type="button" onclick="removeItem(${index})">🗑️</button>
             </div>`;
     });
-
-    updateSummary();
 }
 
-/**
- * 2. ИЗМЕНЕНИЕ КОЛИЧЕСТВА
- */
-function updateQty(idx, delta) {
-    cart[idx].quantity += delta;
-    if (cart[idx].quantity < 1) cart[idx].quantity = 1;
-
-    saveCart();
-    updateBadge();
-    renderCart();
-}
-
-/**
- * 3. УДАЛЕНИЕ ТОВАРА
- */
-function removeItem(idx) {
-    cart.splice(idx, 1);
-    saveCart();
-    updateBadge();
-    renderCart();
-}
-
-/**
- * 4. РАСЧЕТ ИТОГОВ (ДОБАВЛЕН НАЛОГ И СЧЕТЧИКИ)
- */
-function updateSummary() {
-    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-
-    // Считаем скидку
-    let discount = 0;
-    if (isDiscountApplied) {
-        discount = subtotal * 0.1;
-        if (discountValEl) discountValEl.innerText = `-$${discount.toFixed(2)}`;
-        if (discountRow) discountRow.style.display = 'flex';
-    } else {
-        if (discountRow) discountRow.style.display = 'none';
+async function updateQty(index, delta) {
+    const item = currentCart.items[index];
+    if (!item) return;
+    const newQty = item.quantity + delta;
+    if (newQty < 1) return;
+    if (!localStorage.getItem('accessToken')) {
+        if (item.stock != null && newQty > item.stock) {
+            alert(document.documentElement.lang === 'ru'
+                ? `На складе только ${item.stock} шт.`
+                : `Only ${item.stock} left in stock.`);
+            return;
+        }
+        const items = window.readGuestCart();
+        const stored = items.find(line => line.productId === item.productId);
+        if (stored) stored.quantity = newQty;
+        window.writeGuestCart(items);
+        currentCart = window.guestCartView();
+        renderCart();
+        updateSummary();
+        updateBadgeFromCart();
+        return;
+    }
+    if (item.stock != null && newQty > item.stock) {
+        alert(document.documentElement.lang === 'ru'
+            ? `На складе только ${item.stock} шт.`
+            : `Only ${item.stock} left in stock.`);
+        return;
     }
 
-    // РАСЧЕТ НАЛОГА 8%
-    const tax = (subtotal - discount) * 0.08;
-    const finalTotal = subtotal - discount + tax;
+    const response = await fetch(`/api/cart/items/${item.id}`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ quantity: newQty })
+    });
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        alert(error.message || 'Не удалось изменить количество');
+        return;
+    }
+    currentCart = await response.json();
+    await refreshPromo();
+    renderCart();
+    updateSummary();
+    updateBadgeFromCart();
+}
 
-    // Вывод цен
-    if (subtotalEl) subtotalEl.innerText = `$${subtotal.toFixed(2)}`;
-    if (taxEl) taxEl.innerText = `$${tax.toFixed(2)}`; // Поле налога
-    if (totalEl) totalEl.innerText = `$${finalTotal.toFixed(2)}`;
+async function removeItem(index) {
+    const item = currentCart.items[index];
+    if (!item) return;
+    if (!localStorage.getItem('accessToken')) {
+        const items = window.readGuestCart().filter(line => line.productId !== item.productId);
+        window.writeGuestCart(items);
+        currentCart = window.guestCartView();
+        renderCart();
+        updateSummary();
+        updateBadgeFromCart();
+        return;
+    }
 
-    // ОБНОВЛЕНИЕ СЧЕТЧИКОВ ТОВАРОВ
-    const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
-    const itemWord = document.documentElement.lang === 'ru' ? 'товар(ов)' : (totalQty === 1 ? 'item' : 'items');
+    const response = await fetch(`/api/cart/items/${item.id}`, {
+        method: 'DELETE',
+        headers: authHeaders()
+    });
+    if (response.status !== 204 && !response.ok) {
+        alert('Не удалось удалить товар');
+        return;
+    }
+    await loadCartPage();
+}
 
-    if (readyCountEl) readyCountEl.innerText = `${totalQty} ${itemWord} ${document.documentElement.lang === 'ru' ? 'готово к оплате' : 'ready for checkout'}`;
-    if (summaryCountEl) summaryCountEl.innerText = `${totalQty} ${itemWord} ${document.documentElement.lang === 'ru' ? 'в вашей корзине' : 'in your bag'}`;
+function updateSummary() {
+    const subtotal = currentCart ? Number(currentCart.subtotal) || 0 : 0;
+    const discount = Math.min(appliedDiscount, subtotal);
+    const taxable = Math.max(subtotal - discount, 0);
+    const tax = taxable * TAX_RATE;
+    const total = taxable + tax;
 
-    // БАННЕР ДОСТАВКИ (Qualified если > $50)
+    if (subtotalEl) subtotalEl.innerText = `$${money(subtotal)}`;
+    if (taxEl) taxEl.innerText = `$${money(tax)}`;
+    if (totalEl) totalEl.innerText = `$${money(total)}`;
+
+    if (discount > 0) {
+        if (discountRow) discountRow.style.display = 'flex';
+        if (discountValEl) discountValEl.innerText = `-$${money(discount)}`;
+    } else if (discountRow) {
+        discountRow.style.display = 'none';
+    }
+
+    const itemCount = currentCart && currentCart.items
+        ? currentCart.items.reduce((sum, item) => sum + item.quantity, 0)
+        : 0;
+    const ru = document.documentElement.lang === 'ru';
+    if (readyCountEl) {
+        readyCountEl.innerText = ru
+            ? `${itemCount} товаров готово к оформлению`
+            : `${itemCount} items ready for checkout`;
+    }
+    if (summaryCountEl) {
+        summaryCountEl.innerText = ru
+            ? `${itemCount} товаров в корзине`
+            : `${itemCount} items in your bag`;
+    }
     if (shippingBanner) {
         shippingBanner.style.display = subtotal >= 50 ? 'flex' : 'none';
     }
 }
 
-/**
- * 5. ПРИМЕНЕНИЕ ПРОМОКОДА
- */
-function applyPromo() {
+function updateBadgeFromCart() {
+    const badge = document.getElementById('cart-badge');
+    if (!badge || !currentCart) return;
+    const total = currentCart.items ? currentCart.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
+    badge.innerText = total;
+    badge.style.display = total > 0 ? 'flex' : 'none';
+}
+
+async function applyPromo() {
+    if (!localStorage.getItem('accessToken')) {
+        alert(document.documentElement.lang === 'ru'
+            ? 'Промокод доступен после входа.'
+            : 'Sign in to use a promo code.');
+        window.location.href = '/login';
+        return;
+    }
     const input = document.getElementById('promo-input');
-    if (input && input.value.trim().toUpperCase() === 'SAVE10') {
-        isDiscountApplied = true;
-        alert(document.documentElement.lang === 'ru' ? 'Промокод применен!' : 'Promo code applied!');
-        renderCart();
-    } else {
-        alert(document.documentElement.lang === 'ru' ? 'Неверный код' : 'Invalid code');
+    if (!input) return;
+    const code = input.value.trim();
+    if (!code) return;
+
+    promoCode = code;
+    const applied = await refreshPromo();
+    updateSummary();
+    if (!applied) {
+        alert(document.documentElement.lang === 'ru' ? 'Неверный промокод' : 'Invalid code');
+        return;
+    }
+    alert(document.documentElement.lang === 'ru' ? 'Промокод применён!' : 'Promo code applied!');
+}
+
+async function refreshPromo() {
+    if (!promoCode) {
+        appliedDiscount = 0;
+        return false;
+    }
+    try {
+        const response = await fetch('/api/cart/apply-promo', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ code: promoCode })
+        });
+        if (!response.ok) {
+            promoCode = null;
+            appliedDiscount = 0;
+            return false;
+        }
+        const data = await response.json();
+        appliedDiscount = Number(data.discountAmount) || 0;
+        return true;
+    } catch (e) {
+        console.error(e);
+        promoCode = null;
+        appliedDiscount = 0;
+        return false;
     }
 }
 
-/**
- * 6. ОФОРМЛЕНИЕ ЗАКАЗА
- */
-function checkout() {
-    if (cart.length === 0) return;
+async function checkout() {
+    if (!localStorage.getItem('accessToken')) {
+        alert(document.documentElement.lang === 'ru'
+            ? 'Чтобы купить, войдите или зарегистрируйтесь. Корзина сохранится.'
+            : 'Sign in or register to buy. Your bag will be kept.');
+        window.location.href = '/login';
+        return;
+    }
+    const response = await fetch('/api/cart', { headers: authHeaders() });
+    if (!response.ok) return;
+    const fresh = await response.json();
+    const before = (currentCart && currentCart.items ? currentCart.items : [])
+        .map(item => `${item.productId}:${item.quantity}`)
+        .join('|');
+    const after = (fresh.items || [])
+        .map(item => `${item.productId}:${item.quantity}`)
+        .join('|');
+    currentCart = fresh;
+    await refreshPromo();
+    renderCart();
+    updateSummary();
+    updateBadgeFromCart();
+    if (!fresh.items || fresh.items.length === 0) return;
+    if (before !== after) {
+        alert(document.documentElement.lang === 'ru'
+            ? 'Корзина обновлена: часть товаров больше нельзя купить в таком количестве.'
+            : 'Your bag was updated because some items are no longer available in that quantity.');
+        return;
+    }
     alert(document.documentElement.lang === 'ru' ? 'Спасибо за заказ!' : 'Thank you for your order!');
-    cart = [];
-    saveCart();
-    updateBadge();
-    window.location.href = '/';
 }
 
-/**
- * ИНИЦИАЛИЗАЦИЯ
- */
-document.addEventListener('DOMContentLoaded', renderCart);
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+}
+
+document.addEventListener('DOMContentLoaded', loadCartPage);

@@ -13,7 +13,7 @@ public record UpdateProductRequest(
         @Size(min = 1, max = 2000) String description,
         @DecimalMin("0.01") BigDecimal price,
         @DecimalMin("0.00") @DecimalMax("5.00") BigDecimal rating,
-        @Size(min = 3) List<String> images,
+        List<String> images,
         @Min(0) Long stockQuantity
 ) {
 }

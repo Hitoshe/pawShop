@@ -6,6 +6,7 @@ import com.pawsstore.shop.dto.product.ProductResponse;
 import com.pawsstore.shop.dto.product.UpdateProductRequest;
 import com.pawsstore.shop.exceptions.ProductNotFoundException;
 import com.pawsstore.shop.model.Product;
+import com.pawsstore.shop.repository.CartItemRepository;
 import com.pawsstore.shop.repository.ProductRepository;
 import com.pawsstore.shop.specifications.ProductFilterParams;
 import org.junit.jupiter.api.Assertions;
@@ -38,6 +39,9 @@ class ProductServiceUnitTest {
     @Mock
     private ProductRepository repository;
 
+    @Mock
+    private CartItemRepository cartItemRepository;
+
     @InjectMocks
     private ProductService productService;
 
@@ -45,10 +49,11 @@ class ProductServiceUnitTest {
     void getProducts_WithEmptyFilters() {
 
         ProductFilterParams productFilterParams =
-                new ProductFilterParams(null, null,null,null,null,null,null,null);
+                new ProductFilterParams(null, null, null, null, null, null, null, null, null);
 
 
-        ProductProjection productProjection = new ProductProjection("title", BigDecimal.ZERO, BigDecimal.valueOf(3.5));
+        ProductProjection productProjection = new ProductProjection(
+                1L, "title", "title", "description", "description", BigDecimal.ZERO, BigDecimal.valueOf(3.5), List.of(), 1L);
         List<ProductProjection> projectionList = List.of(productProjection);
 
 
@@ -60,9 +65,9 @@ class ProductServiceUnitTest {
 
         Mockito.verify(repository).findBy(any(Specification.class), any());
 
-        Assertions.assertEquals("title", products2.elements().getFirst().title());
-        Assertions.assertEquals(BigDecimal.ZERO, products2.elements().getFirst().price());
-        Assertions.assertEquals(BigDecimal.valueOf(3.5), products2.elements().getFirst().rating());
+        Assertions.assertEquals("title", products2.getItems().getFirst().title());
+        Assertions.assertEquals(BigDecimal.ZERO, products2.getItems().getFirst().price());
+        Assertions.assertEquals(BigDecimal.valueOf(3.5), products2.getItems().getFirst().rating());
 
     }
 
@@ -87,6 +92,7 @@ class ProductServiceUnitTest {
         productService.delete(5L);
 
         assertNotNull(product.getDeletedAt());
+        verify(cartItemRepository).deleteByProductId(5L);
         verify(repository).save(product);
         verify(repository, never()).delete(any(Product.class));
     }

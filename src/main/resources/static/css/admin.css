@@ -1,0 +1,132 @@
+#admin-hero[hidden],
+#admin-app[hidden] { display: none !important; }
+
+.admin-main {
+    max-width: 1180px;
+    margin: 0 auto 80px;
+    padding: 0 8%;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 28px;
+}
+
+.admin-form,
+.admin-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+}
+
+.admin-form {
+    padding: 24px;
+    height: fit-content;
+    position: sticky;
+    top: 96px;
+}
+
+.admin-form h2,
+.admin-main h2 {
+    margin-top: 0;
+}
+
+.admin-form label {
+    display: block;
+    margin: 12px 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-form input,
+.admin-form textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+
+.admin-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+}
+
+.admin-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.admin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.admin-card {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 12px;
+    animation: cardIn 0.4s ease both;
+}
+
+.admin-card img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.admin-card h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+}
+
+.admin-card p {
+    margin: 0;
+    color: #9CA3AF;
+}
+
+.admin-card-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.admin-card-actions button,
+.btn-dark {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.admin-card-actions button:first-child {
+    background: #fff3ea;
+    color: #FF6A00;
+}
+
+.admin-card-actions button:last-child {
+    background: #fff0f5;
+    color: #EE2A7B;
+}
+
+#admin-message {
+    min-height: 1.2em;
+    font-weight: 700;
+    color: #FF6A00;
+}
+
+@media (max-width: 900px) {
+    .admin-main {
+        grid-template-columns: 1fr;
+    }
+    .admin-form {
+        position: static;
+    }
+}
