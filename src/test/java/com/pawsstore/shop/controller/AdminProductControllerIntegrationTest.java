@@ -70,9 +70,9 @@ class AdminProductControllerIntegrationTest {
                 .andReturn();
         long productId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
 
-        mockMvc.perform(get("/api/catalog").param("search", "АдминКорм"))
+        mockMvc.perform(get("/api/products").param("search", "АдминКорм"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.elements.length()").value(1));
+                .andExpect(jsonPath("$.items.length()").value(1));
 
         mockMvc.perform(patch("/api/admin/products/" + productId)
                         .header("Authorization", "Bearer " + admin)
@@ -92,9 +92,9 @@ class AdminProductControllerIntegrationTest {
                         .header("Authorization", "Bearer " + admin))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/catalog").param("search", "АдминКорм"))
+        mockMvc.perform(get("/api/products").param("search", "АдминКорм"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.elements.length()").value(0));
+                .andExpect(jsonPath("$.items.length()").value(0));
 
         mockMvc.perform(delete("/api/admin/products/" + productId)
                         .header("Authorization", "Bearer " + admin))

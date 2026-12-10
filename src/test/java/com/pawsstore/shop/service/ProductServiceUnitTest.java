@@ -48,7 +48,8 @@ class ProductServiceUnitTest {
                 new ProductFilterParams(null, null,null,null,null,null,null,null);
 
 
-        ProductProjection productProjection = new ProductProjection("title", BigDecimal.ZERO, BigDecimal.valueOf(3.5));
+        ProductProjection productProjection = new ProductProjection(
+                1L, "title", "description", BigDecimal.ZERO, BigDecimal.valueOf(3.5), List.of(), 1L);
         List<ProductProjection> projectionList = List.of(productProjection);
 
 
@@ -60,9 +61,9 @@ class ProductServiceUnitTest {
 
         Mockito.verify(repository).findBy(any(Specification.class), any());
 
-        Assertions.assertEquals("title", products2.elements().getFirst().title());
-        Assertions.assertEquals(BigDecimal.ZERO, products2.elements().getFirst().price());
-        Assertions.assertEquals(BigDecimal.valueOf(3.5), products2.elements().getFirst().rating());
+        Assertions.assertEquals("title", products2.getItems().getFirst().title());
+        Assertions.assertEquals(BigDecimal.ZERO, products2.getItems().getFirst().price());
+        Assertions.assertEquals(BigDecimal.valueOf(3.5), products2.getItems().getFirst().rating());
 
     }
 

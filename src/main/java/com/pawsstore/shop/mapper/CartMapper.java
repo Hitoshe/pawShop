@@ -39,7 +39,16 @@ public final class CartMapper {
                 item.getProduct().getTitle(),
                 price,
                 item.getQuantity(),
-                money(lineTotal)
+                money(lineTotal),
+                firstImage(item)
         );
+    }
+
+    private static String firstImage(CartItem item) {
+        List<String> images = item.getProduct().getImages();
+        if (images == null || images.isEmpty()) {
+            return null;
+        }
+        return images.get(0);
     }
 }

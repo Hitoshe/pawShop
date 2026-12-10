@@ -1,6 +1,3 @@
-/**
- * Элементы интерфейса.
- */
 const itemsContainer = document.getElementById('cart-items');
 const subtotalEl = document.getElementById('subtotal');
 const taxEl = document.getElementById('tax-val');
@@ -11,30 +8,44 @@ const readyCountEl = document.getElementById('ready-count');
 const summaryCountEl = document.getElementById('summary-count');
 const shippingBanner = document.getElementById('shipping-banner');
 
-let currentCart = null;
+const TAX_RATE = 0.08;
 
-/**
- * Заголовки авторизации.
- */
+let currentCart = null;
+let promoCode = null;
+let appliedDiscount = 0;
+
 function authHeaders() {
     const token = localStorage.getItem('accessToken');
-    return token ? { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+    return token
+        ? { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+        : { 'Content-Type': 'application/json' };
 }
 
-/**
- * Загружает корзину с сервера и рендерит страницу.
- */
+function money(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number.toFixed(2) : '0.00';
+}
+
 async function loadCartPage() {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+        window.location.href = '/login';
+        return;
+    }
+
     try {
         const response = await fetch('/api/cart', { headers: authHeaders() });
         if (response.status === 401 || response.status === 403) {
+            localStorage.removeItem('accessToken');
             window.location.href = '/login';
             return;
         }
         if (!response.ok) throw new Error('Ошибка загрузки корзины');
         currentCart = await response.json();
+        await refreshPromo();
         renderCart();
         updateSummary();
+        updateBadgeFromCart();
     } catch (e) {
         console.error(e);
         if (itemsContainer) {
@@ -43,50 +54,48 @@ async function loadCartPage() {
     }
 }
 
-/**
- * Отрисовка списка товаров.
- */
 function renderCart() {
     if (!itemsContainer) return;
     itemsContainer.innerHTML = '';
 
-    if (!currentCart || !currentCart.items || currentCart.items.length === 0) {
+    const items = currentCart && currentCart.items ? currentCart.items : [];
+    if (items.length === 0) {
         itemsContainer.innerHTML = `
-            <div class="empty-cart">
+            <div class="cart-empty" style="text-align: center; padding: 40px;">
                 <h2>${document.documentElement.lang === 'ru' ? 'Ваша корзина пуста' : 'Your bag is empty'}</h2>
-                <a href="/" class="btn">${document.documentElement.lang === 'ru' ? 'Вернуться в магазин' : 'Continue Shopping'}</a>
-            </div>
-        `;
+                <a href="/" class="btn-primary" style="display:inline-block; margin-top:20px; text-decoration:none; color:#fff; padding:12px 20px; border-radius:12px;">
+                   ${document.documentElement.lang === 'ru' ? 'Вернуться в магазин' : 'Continue Shopping'}
+                </a>
+            </div>`;
         return;
     }
 
-    currentCart.items.forEach((item, index) => {
-        const itemTotal = (item.price * item.quantity).toFixed(2);
+    items.forEach((item, index) => {
+        const lineTotal = money(item.lineTotal != null ? item.lineTotal : item.price * item.quantity);
+        const unit = money(item.price);
+        const image = item.imageUrl ? escapeHtml(item.imageUrl) : '';
+        const title = escapeHtml(item.title);
         itemsContainer.innerHTML += `
-            <div class="cart-item" data-index="${index}">
-                <img src="${item.imageUrl || ''}" alt="${item.title}" class="cart-item-img">
-                <div class="cart-item-info">
-                    <h4>${item.title}</h4>
-                    <p class="cart-item-category">${document.documentElement.lang === 'ru' ? 'Товары для животных' : 'Pet Supplies'}</p>
-                    <div class="qty-control">
-                        <button onclick="updateQty(${index}, -1)">−</button>
-                        <span>${item.quantity}</span>
-                        <button onclick="updateQty(${index}, 1)">+</button>
-                    </div>
+            <div class="cart-item">
+                <img src="${image}" alt="${title}">
+                <div class="item-details">
+                    <h4>${title}</h4>
+                    <p>${document.documentElement.lang === 'ru' ? 'Товары для животных' : 'Pet Supplies'}</p>
                 </div>
-                <div class="cart-item-price">
-                    <span>$${itemTotal}</span>
-                    <small>$${item.price.toFixed(2)} ${document.documentElement.lang === 'ru' ? 'каждый' : 'each'}</small>
+                <div class="item-qty-controls">
+                    <button type="button" onclick="updateQty(${index}, -1)">−</button>
+                    <span>${item.quantity}</span>
+                    <button type="button" onclick="updateQty(${index}, 1)">+</button>
                 </div>
-                <button class="remove-btn" onclick="removeItem(${index})">✕</button>
-            </div>
-        `;
+                <div class="item-price-block">
+                    <span class="main-price">$${lineTotal}</span>
+                    <span class="unit-price">$${unit} ${document.documentElement.lang === 'ru' ? 'каждый' : 'each'}</span>
+                </div>
+                <button class="remove-btn" type="button" onclick="removeItem(${index})">🗑️</button>
+            </div>`;
     });
 }
 
-/**
- * Изменение количества через API.
- */
 async function updateQty(index, delta) {
     const item = currentCart.items[index];
     if (!item) return;
@@ -98,17 +107,18 @@ async function updateQty(index, delta) {
         headers: authHeaders(),
         body: JSON.stringify({ quantity: newQty })
     });
-    if (response.ok) {
-        currentCart = await response.json();
-        renderCart();
-        updateSummary();
-        updateBadgeFromCart();
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        alert(error.message || 'Не удалось изменить количество');
+        return;
     }
+    currentCart = await response.json();
+    await refreshPromo();
+    renderCart();
+    updateSummary();
+    updateBadgeFromCart();
 }
 
-/**
- * Удаление товара через API.
- */
 async function removeItem(index) {
     const item = currentCart.items[index];
     if (!item) return;
@@ -117,91 +127,113 @@ async function removeItem(index) {
         method: 'DELETE',
         headers: authHeaders()
     });
-    if (response.ok) {
-        currentCart = await response.json();
-        renderCart();
-        updateSummary();
-        updateBadgeFromCart();
+    if (response.status !== 204 && !response.ok) {
+        alert('Не удалось удалить товар');
+        return;
     }
+    await loadCartPage();
 }
 
-/**
- * Обновление итогов из ответа сервера.
- */
 function updateSummary() {
-    if (!currentCart) return;
+    const subtotal = currentCart ? Number(currentCart.subtotal) || 0 : 0;
+    const discount = Math.min(appliedDiscount, subtotal);
+    const taxable = Math.max(subtotal - discount, 0);
+    const tax = taxable * TAX_RATE;
+    const total = taxable + tax;
 
-    const subtotal = currentCart.subtotal || 0;
-    const discount = currentCart.discount || 0;
-    const tax = currentCart.tax || 0;
-    const total = currentCart.total || 0;
-
-    if (subtotalEl) subtotalEl.innerText = `$${subtotal.toFixed(2)}`;
-    if (taxEl) taxEl.innerText = `$${tax.toFixed(2)}`;
-    if (totalEl) totalEl.innerText = `$${total.toFixed(2)}`;
+    if (subtotalEl) subtotalEl.innerText = `$${money(subtotal)}`;
+    if (taxEl) taxEl.innerText = `$${money(tax)}`;
+    if (totalEl) totalEl.innerText = `$${money(total)}`;
 
     if (discount > 0) {
         if (discountRow) discountRow.style.display = 'flex';
-        if (discountValEl) discountValEl.innerText = `-$${discount.toFixed(2)}`;
-    } else {
-        if (discountRow) discountRow.style.display = 'none';
+        if (discountValEl) discountValEl.innerText = `-$${money(discount)}`;
+    } else if (discountRow) {
+        discountRow.style.display = 'none';
     }
 
-    const itemCount = currentCart.items ? currentCart.items.reduce((s, i) => s + i.quantity, 0) : 0;
-    if (readyCountEl) readyCountEl.innerText = `${itemCount} ${document.documentElement.lang === 'ru' ? 'товаров готово к оформлению' : 'items ready for checkout'}`;
-    if (summaryCountEl) summaryCountEl.innerText = `${itemCount} ${document.documentElement.lang === 'ru' ? 'товаров в корзине' : 'items in your bag'}`;
+    const itemCount = currentCart && currentCart.items
+        ? currentCart.items.reduce((sum, item) => sum + item.quantity, 0)
+        : 0;
+    const ru = document.documentElement.lang === 'ru';
+    if (readyCountEl) {
+        readyCountEl.innerText = ru
+            ? `${itemCount} товаров готово к оформлению`
+            : `${itemCount} items ready for checkout`;
+    }
+    if (summaryCountEl) {
+        summaryCountEl.innerText = ru
+            ? `${itemCount} товаров в корзине`
+            : `${itemCount} items in your bag`;
+    }
     if (shippingBanner) {
         shippingBanner.style.display = subtotal >= 50 ? 'flex' : 'none';
     }
 }
 
-/**
- * Обновление глобального бейджа корзины.
- */
 function updateBadgeFromCart() {
     const badge = document.getElementById('cart-badge');
     if (!badge || !currentCart) return;
-    const total = currentCart.items ? currentCart.items.reduce((s, i) => s + i.quantity, 0) : 0;
+    const total = currentCart.items ? currentCart.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
     badge.innerText = total;
     badge.style.display = total > 0 ? 'flex' : 'none';
 }
 
-/**
- * Применение промокода через API.
- */
 async function applyPromo() {
     const input = document.getElementById('promo-input');
     if (!input) return;
     const code = input.value.trim();
     if (!code) return;
 
+    promoCode = code;
+    const applied = await refreshPromo();
+    updateSummary();
+    if (!applied) {
+        alert(document.documentElement.lang === 'ru' ? 'Неверный промокод' : 'Invalid code');
+        return;
+    }
+    alert(document.documentElement.lang === 'ru' ? 'Промокод применён!' : 'Promo code applied!');
+}
+
+async function refreshPromo() {
+    if (!promoCode) {
+        appliedDiscount = 0;
+        return false;
+    }
     try {
         const response = await fetch('/api/cart/apply-promo', {
             method: 'POST',
             headers: authHeaders(),
-            body: JSON.stringify({ code })
+            body: JSON.stringify({ code: promoCode })
         });
-
         if (!response.ok) {
-            const error = await response.json();
-            alert(error.message || 'Неверный промокод');
-            return;
+            promoCode = null;
+            appliedDiscount = 0;
+            return false;
         }
-
         const data = await response.json();
-        currentCart.discount = data.discountAmount;
-        currentCart.total = data.newTotal;
-        updateSummary();
-        if (discountRow) discountRow.style.display = 'flex';
-        if (discountValEl) discountValEl.innerText = `-$${data.discountAmount.toFixed(2)}`;
-        alert(document.documentElement.lang === 'ru' ? 'Промокод применён!' : 'Promo code applied!');
+        appliedDiscount = Number(data.discountAmount) || 0;
+        return true;
     } catch (e) {
         console.error(e);
-        alert(e.message);
+        promoCode = null;
+        appliedDiscount = 0;
+        return false;
     }
 }
 
-/**
- * Инициализация страницы.
- */
+function checkout() {
+    const items = currentCart && currentCart.items ? currentCart.items : [];
+    if (items.length === 0) return;
+    alert(document.documentElement.lang === 'ru' ? 'Спасибо за заказ!' : 'Thank you for your order!');
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+}
+
 document.addEventListener('DOMContentLoaded', loadCartPage);

@@ -22,7 +22,8 @@ public record ProductFilterParams(
         int pageNumber = page == null ? 0 : Math.max(page - 1, 0);
         String field = switch (sortBy != null ? sortBy : "createdAt") {
             case "price" -> "price";
-            case "title" -> "title";
+            case "title", "name" -> "title";
+            case "rating" -> "rating";
             default -> "createdAt";
         };
         Sort.Direction direction = "desc".equalsIgnoreCase(order)
