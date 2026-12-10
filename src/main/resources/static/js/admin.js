@@ -144,4 +144,21 @@ async function removeProduct(id) {
     loadProducts();
 }
 
-loadProducts();
+async function openForAdmin() {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+        window.location.replace('/login');
+        return;
+    }
+    const response = await fetch('/me', { headers: { 'Authorization': `Bearer ${token}` } });
+    const user = response.ok ? await response.json() : null;
+    if (!user || String(user.role).toUpperCase() !== 'ADMIN') {
+        window.location.replace('/');
+        return;
+    }
+    document.getElementById('admin-hero').hidden = false;
+    document.getElementById('admin-app').hidden = false;
+    loadProducts();
+}
+
+openForAdmin();

@@ -62,6 +62,7 @@ body {
     transition: color 0.2s;
 }
 .nav a:hover { color: var(--primary); }
+#nav-admin[hidden] { display: none !important; }
 
 .actions { display: flex; align-items: center; gap: 20px; }
 

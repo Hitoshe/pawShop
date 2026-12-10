@@ -14,7 +14,7 @@
             <a href="/categories" th:text="#{nav.categories}">Categories</a>
             <a href="/deals" th:text="#{nav.deals}">Deals</a>
             <a href="/about" th:text="#{nav.about}">About</a>
-            <a href="/admin" th:text="#{nav.admin}">Admin</a>
+            <a href="/admin" id="nav-admin" hidden th:text="#{nav.admin}">Admin</a>
         </nav>
 
         <!-- Блок действий (языки, тема, корзина) -->
@@ -41,6 +41,21 @@
             </a>
         </div>
     </div>
+    <script>
+        (function () {
+            var link = document.getElementById('nav-admin');
+            var token = localStorage.getItem('accessToken');
+            if (!link || !token) return;
+            fetch('/me', { headers: { 'Authorization': 'Bearer ' + token } })
+                .then(function (response) { return response.ok ? response.json() : null; })
+                .then(function (user) {
+                    if (user && String(user.role).toUpperCase() === 'ADMIN') {
+                        link.hidden = false;
+                    }
+                })
+                .catch(function () {});
+        })();
+    </script>
 </header>
 
 <!-- ФРАГМЕНТ ПОДВАЛА -->

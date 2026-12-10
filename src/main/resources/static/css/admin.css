@@ -1,3 +1,6 @@
+#admin-hero[hidden],
+#admin-app[hidden] { display: none !important; }
+
 .admin-main {
     max-width: 1180px;
     margin: 0 auto 80px;
