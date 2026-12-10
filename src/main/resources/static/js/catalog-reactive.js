@@ -9,14 +9,24 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchProducts() {
         const params = new URLSearchParams();
 
-        const formData = new FormData(filterForm);
-        formData.forEach((value, key) => {
-            if (value) {
-                const cleanValue = value.toString().replace(',', '.');
-                params.append(key, cleanValue);
-            }
-        });
+        const searchInput = filterForm.querySelector('[name="search"]');
+        const minPriceInput = filterForm.querySelector('[name="minPrice"]');
+        const maxPriceInput = filterForm.querySelector('[name="maxPrice"]');
+        const ratingsCheckboxes = filterForm.querySelectorAll('[name="ratings"]:checked');
 
+        if (searchInput && searchInput.value.trim()) {
+            params.append('search', searchInput.value.trim());
+        }
+        if (minPriceInput && minPriceInput.value) {
+            params.append('min_price', minPriceInput.value.replace(',', '.'));
+        }
+        if (maxPriceInput && maxPriceInput.value) {
+            params.append('max_price', maxPriceInput.value.replace(',', '.'));
+        }
+        if (ratingsCheckboxes.length > 0) {
+            const ratings = Array.from(ratingsCheckboxes).map(cb => parseInt(cb.value, 10));
+            params.append('min_rating', Math.min(...ratings));
+        }
         if (sortBySelect) params.append('sort_by', sortBySelect.value);
         if (directionSelect) params.append('order', directionSelect.value);
 
@@ -25,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const response = await fetch(url);
-            if (!response.ok) throw new Error('Ошибка загрузки каталога');
+            if (!response.ok) throw new Error('Failed to fetch products');
             const data = await response.json();
             renderProducts(data.items, data.meta);
         } catch (e) {

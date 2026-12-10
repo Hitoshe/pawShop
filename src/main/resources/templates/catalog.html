@@ -70,7 +70,7 @@
     <section class="content">
         <!-- ТУЛБАР -->
         <div class="toolbar">
-            <span id="product-count" th:text="${products.size()} + ' products'">0 products</span>
+            <span id="product-count">0 products</span>
             <div class="sort">
                 <span th:text="#{sort.label}">Sort by:</span>
                 <select name="sortBy" id="sortBySelector">
@@ -86,59 +86,10 @@
         </div>
 
         <!-- СЕТКА ТОВАРОВ -->
-        <div class="products-grid" id="products-grid">
-            <div class="card" th:each="p : ${products}">
-                <div class="img-wrapper">
-                    <a th:href="@{'/product/' + ${p.id}}">
-                        <img th:src="${p.imageUrl}" th:alt="${p.nameEn}">
-                    </a>
-
-                    <!-- Оранжевая пилюля цены (видна всегда) -->
-                    <span class="price-pill" th:text="'$' + ${p.price}">$0.00</span>
-
-                    <!-- ВСПЛЫВАЮЩАЯ КАРТОЧКА ПРИ НАВЕДЕНИИ -->
-                    <div class="hover-card">
-                        <div class="hover-content">
-                            <h4 th:text="${#locale.language == 'ru' ? p.nameRu : p.nameEn}">Product Name</h4>
-                            <div class="rating">
-                                <span th:each="i : ${#numbers.sequence(1, 5)}">
-                                    <span th:style="${p.rating >= i ? 'color: #FFB800' : 'color: #ccc'}">★</span>
-                                </span>
-                                <span class="review-count" th:text="'(' + ${p.reviewsCount} + ')'"></span>
-                            </div>
-                            <div class="hover-bottom">
-                                <span class="hover-price" th:text="'$' + ${p.price}">$0.00</span>
-                                <!-- Кнопка добавления в корзину (быстрая покупка) -->
-                                <button class="quick-add-btn"
-                                        th:onclick="addToCart([[${p.id}]], [[${#locale.language == 'ru' ? p.nameRu : p.nameEn}]], [[${p.price}]], [[${p.imageUrl}]])">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="9" cy="21" r="1"></circle>
-                                        <circle cx="20" cy="21" r="1"></circle>
-                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- НИЖНЯЯ ЧАСТЬ КАРТОЧКИ (ВСЕГДА ВИДНА) -->
-                <div class="card-body">
-                    <h4 th:text="${#locale.language == 'ru' ? p.nameRu : p.nameEn}">Product Name</h4>
-                    <div class="rating-faint">
-                        <span th:each="i : ${#numbers.sequence(1, 5)}">
-                            <span th:style="${p.rating >= i ? 'color: #FFB800' : 'color: #ccc'}">★</span>
-                        </span>
-                        <span class="review-count" th:text="'(' + ${p.reviewsCount} + ')'"></span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div class="products-grid" id="products-grid"></div>
     </section>
 </main>
-
 <div th:replace="~{fragments/layout :: footer}"></div>
-
 <script src="/js/catalog-reactive.js"></script>
 <script src="/js/cart.js"></script>
 <script src="/js/theme.js"></script>
