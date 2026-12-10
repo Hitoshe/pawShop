@@ -32,6 +32,7 @@ public class ProductService {
     public PagedResponse<ProductProjection> getProducts(ProductFilterParams params) {
         Specification<Product> productSpecification = Specification.allOf(
                 ProductSpecification.isNotDeleted(),
+                ProductSpecification.hasCategory(params.category()),
                 ProductSpecification.hasTitle(params.search()),
                 ProductSpecification.hasPriceBetween(params.minPrice(), params.maxPrice()),
                 ProductSpecification.hasRatingHigherThan(params.minRating())

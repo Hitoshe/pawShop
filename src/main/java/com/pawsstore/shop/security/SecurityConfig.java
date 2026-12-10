@@ -38,7 +38,6 @@ public class SecurityConfig {
                                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED)
                 ))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/deals").authenticated()
                         .requestMatchers("/me").authenticated()
                         .requestMatchers("/api/cart/**").authenticated()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

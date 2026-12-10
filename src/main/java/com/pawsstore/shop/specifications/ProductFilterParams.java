@@ -15,7 +15,8 @@ public record ProductFilterParams(
         @BindParam("search") String search,
         @BindParam("min_price") BigDecimal minPrice,
         @BindParam("max_price") BigDecimal maxPrice,
-        @BindParam("min_rating") BigDecimal minRating
+        @BindParam("min_rating") BigDecimal minRating,
+        @BindParam("category") String category
 ) {
     public Pageable toPageable() {
         int pageSize = size == null ? 12 : Math.max(1, size);
@@ -42,6 +43,7 @@ public record ProductFilterParams(
                 "&search=" + search +
                 "&min_price=" + minPrice +
                 "&max_price=" + maxPrice +
-                "&min_rating=" + minRating;
+                "&min_rating=" + minRating +
+                "&category=" + category;
     }
 }

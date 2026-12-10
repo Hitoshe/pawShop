@@ -45,7 +45,7 @@ class ProductServiceUnitTest {
     void getProducts_WithEmptyFilters() {
 
         ProductFilterParams productFilterParams =
-                new ProductFilterParams(null, null,null,null,null,null,null,null);
+                new ProductFilterParams(null, null, null, null, null, null, null, null, null);
 
 
         ProductProjection productProjection = new ProductProjection(

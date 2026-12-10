@@ -19,6 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const maxPriceInput = filterForm.querySelector('[name="maxPrice"]');
         const ratingsCheckboxes = filterForm.querySelectorAll('[name="ratings"]:checked');
 
+        const category = new URLSearchParams(window.location.search).get('category');
+        if (category) params.append('category', category);
         if (searchInput && searchInput.value.trim()) params.append('search', searchInput.value.trim());
         if (priceFilterTouched) {
             if (minPriceInput && minPriceInput.value.trim()) {
