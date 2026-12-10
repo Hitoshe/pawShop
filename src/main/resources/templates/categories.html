@@ -13,15 +13,13 @@
     <h1 th:text="#{nav.categories}">Categories</h1>
     <div class="category-grid">
         <a href="/?category=Dogs" class="cat-card">
-            <div class="cat-icon">🐶</div>
+            <img class="cat-portrait" src="/images/doberman-mascot.jpg" alt="">
             <h3 th:text="${#locale.language == 'ru' ? 'Для собак' : 'For Dogs'}">Dogs</h3>
         </a>
-        <a href="/?category=Cats" class="cat-card">
-            <div class="cat-icon">🐱</div>
+        <a href="/?category=Cats" class="cat-card cat-card-quiet">
             <h3 th:text="${#locale.language == 'ru' ? 'Для кошек' : 'For Cats'}">Cats</h3>
         </a>
-        <a href="/?category=Other" class="cat-card">
-            <div class="cat-icon">🐹</div>
+        <a href="/?category=Other" class="cat-card cat-card-quiet">
             <h3 th:text="${#locale.language == 'ru' ? 'Другие питомцы' : 'Other Pets'}">Others</h3>
         </a>
     </div>

@@ -4,8 +4,10 @@
 <header th:fragment="header" class="header">
     <div class="header-content">
         <!-- Логотип: ведет на главную -->
+        <link rel="stylesheet" href="/css/luxury.css">
         <a href="/" class="logo">
-            <img src="/images/LogoAndName.png" alt="PawsStore">
+            <img class="mascot-mark" src="/images/doberman-mascot.jpg" alt="Doberman">
+            <span class="wordmark">Paws<span>Store</span></span>
         </a>
 
         <!-- Основная навигация: тексты берутся из messages.properties (i18n) -->
@@ -99,7 +101,8 @@
             <!-- Колонка 1: Брендинг -->
             <div class="footer-column brand-col">
                 <div class="footer-logo">
-                    <img src="/images/LogoAndName.png" alt="PawsStore" class="footer-logo-img">
+                    <img class="mascot-mark" src="/images/doberman-mascot.jpg" alt="Doberman">
+                    <span class="wordmark">Paws<span>Store</span></span>
                 </div>
                 <p class="footer-slogan" th:text="#{footer.slogan}">Your trusted source for premium pet supplies and accessories.</p>
             </div>
