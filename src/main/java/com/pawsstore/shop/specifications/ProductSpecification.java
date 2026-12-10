@@ -18,11 +18,15 @@ public class ProductSpecification {
         if (title == null || title.isBlank()) {
             return Specification.unrestricted();
         }
-        return ((root, query, criteriaBuilder) ->
-                criteriaBuilder.or(
-                        criteriaBuilder.like(criteriaBuilder.lower(root.get("title")), "%" + title.toLowerCase() + "%"),
-                        criteriaBuilder.like(criteriaBuilder.lower(root.get("description")), "%" + title.toLowerCase() + "%"))
-                        );
+        return ((root, query, criteriaBuilder) -> {
+            String pattern = "%" + title.toLowerCase() + "%";
+            return criteriaBuilder.or(
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("title")), pattern),
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("description")), pattern),
+                    criteriaBuilder.like(criteriaBuilder.lower(criteriaBuilder.coalesce(root.get("titleEn"), "")), pattern),
+                    criteriaBuilder.like(criteriaBuilder.lower(criteriaBuilder.coalesce(root.get("descriptionEn"), "")), pattern)
+            );
+        });
     }
 
     public static Specification<Product> hasPriceBetween(BigDecimal min, BigDecimal max) {

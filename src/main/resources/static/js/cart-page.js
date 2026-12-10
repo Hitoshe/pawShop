@@ -74,7 +74,8 @@ function renderCart() {
         const lineTotal = money(item.lineTotal != null ? item.lineTotal : item.price * item.quantity);
         const unit = money(item.price);
         const image = item.imageUrl ? escapeHtml(item.imageUrl) : '';
-        const title = escapeHtml(item.title);
+        const english = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+        const title = escapeHtml((english && item.titleEn) ? item.titleEn : item.title);
         itemsContainer.innerHTML += `
             <div class="cart-item">
                 <img src="${image}" alt="${title}">

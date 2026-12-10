@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <title>PawsStore - Catalog</title>
@@ -25,7 +25,7 @@
             <div class="filter-section">
                 <h4 class="section-title">Search</h4>
                 <div class="input-wrapper search-wrap">
-                    <input type="text" name="search" placeholder="Название товара" autocomplete="off">
+                    <input type="text" name="search" th:placeholder="${#locale.language == 'ru' ? 'Название товара' : 'Product name'}" autocomplete="off">
                 </div>
             </div>
 
@@ -45,15 +45,23 @@
                 <div class="checkbox-list">
                     <label class="custom-checkbox">
                         <input type="checkbox" name="ratings" value="5">
-                        <span>5 Stars</span>
+                        <span>5 ★</span>
                     </label>
                     <label class="custom-checkbox">
                         <input type="checkbox" name="ratings" value="4">
-                        <span>4 Stars</span>
+                        <span>4 ★</span>
                     </label>
                     <label class="custom-checkbox">
                         <input type="checkbox" name="ratings" value="3">
-                        <span>3 Stars</span>
+                        <span>3 ★</span>
+                    </label>
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="ratings" value="2">
+                        <span>2 ★</span>
+                    </label>
+                    <label class="custom-checkbox">
+                        <input type="checkbox" name="ratings" value="1">
+                        <span>1 ★</span>
                     </label>
                 </div>
             </div>

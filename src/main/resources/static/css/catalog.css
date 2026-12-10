@@ -552,6 +552,20 @@
     transform: scale(1.06);
 }
 
+.img-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, 0.42) 50%, transparent 66%);
+    transform: translateX(-130%);
+    transition: transform 0.75s ease;
+    pointer-events: none;
+}
+
+.card:hover .img-wrapper::after {
+    transform: translateX(130%);
+}
+
 .toolbar,
 .sidebar,
 .hover-card,

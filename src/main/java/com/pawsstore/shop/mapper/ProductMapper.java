@@ -12,7 +12,9 @@ public final class ProductMapper {
         return new ProductResponse(
                 product.getId(),
                 product.getTitle(),
+                product.getTitleEn(),
                 product.getDescription(),
+                product.getDescriptionEn(),
                 product.getPrice(),
                 product.getRating(),
                 product.getImages(),

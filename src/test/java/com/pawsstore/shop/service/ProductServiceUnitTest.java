@@ -49,7 +49,7 @@ class ProductServiceUnitTest {
 
 
         ProductProjection productProjection = new ProductProjection(
-                1L, "title", "description", BigDecimal.ZERO, BigDecimal.valueOf(3.5), List.of(), 1L);
+                1L, "title", "title", "description", "description", BigDecimal.ZERO, BigDecimal.valueOf(3.5), List.of(), 1L);
         List<ProductProjection> projectionList = List.of(productProjection);
 
 

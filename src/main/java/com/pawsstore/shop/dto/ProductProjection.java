@@ -6,7 +6,9 @@ import java.util.List;
 public record ProductProjection(
         Long id,
         String title,
+        String titleEn,
         String description,
+        String descriptionEn,
         BigDecimal price,
         BigDecimal rating,
         List<String> images,

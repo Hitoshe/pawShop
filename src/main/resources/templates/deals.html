@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <title th:text="#{nav.deals}">Hot Deals</title>
@@ -38,7 +38,9 @@
             }
             grid.innerHTML = items.map(product => {
                 const image = product.images && product.images.length ? product.images[0] : '';
-                const title = String(product.title ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+                const english = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+                const rawTitle = (english && product.titleEn) ? product.titleEn : (product.title || '');
+                const title = String(rawTitle).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
                 const price = Number(product.price).toFixed(2);
                 return `
                     <a class="card" href="/product/${product.id}">

@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const searchInput = filterForm.querySelector('[name="search"]');
         const minPriceInput = filterForm.querySelector('[name="minPrice"]');
         const maxPriceInput = filterForm.querySelector('[name="maxPrice"]');
-        const ratingsCheckboxes = filterForm.querySelectorAll('[name="ratings"]:checked');
+        const selectedRating = filterForm.querySelector('[name="ratings"]:checked');
 
         if (selectedCategory) params.append('category', selectedCategory);
         if (searchInput && searchInput.value.trim()) params.append('search', searchInput.value.trim());
@@ -42,8 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (maxPriceInput && maxPriceInput.value.trim()) {
             params.append('max_price', maxPriceInput.value.replace(',', '.'));
         }
-        if (ratingsCheckboxes.length > 0) {
-            params.append('min_rating', ratingsCheckboxes[0].value);
+        if (selectedRating) {
+            params.append('min_rating', selectedRating.value);
         }
         if (sortBySelect && sortBySelect.value && sortBySelect.value !== 'name') {
             params.append('sort_by', sortBySelect.value);
@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         items.forEach((product, index) => {
             const image = product.images && product.images.length > 0 ? product.images[0] : '';
-            const title = escapeHtml(product.title);
+            const title = escapeHtml(localized(product, 'title'));
             const price = money(product.price);
             grid.innerHTML += `
                 <div class="card" style="animation-delay:${index * 45}ms">
@@ -148,14 +148,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     filterForm.addEventListener('change', (e) => {
-        if (e.target.name === 'ratings' && e.target.checked) {
+        if (e.target.name !== 'ratings') return;
+        if (e.target.checked) {
             filterForm.querySelectorAll('[name="ratings"]').forEach(box => {
                 if (box !== e.target) box.checked = false;
             });
         }
+        fetchProducts(1);
     });
 
     filterForm.addEventListener('input', (e) => {
+        if (e.target.name === 'ratings') return;
         if (e.target.type === 'text' || e.target.name === 'search') {
             clearTimeout(window.filterTimer);
             window.filterTimer = setTimeout(() => fetchProducts(1), 350);
@@ -182,6 +185,12 @@ function stars(rating) {
         html += `<span style="color:${value >= i ? '#FFB800' : '#ccc'}">★</span>`;
     }
     return html;
+}
+
+function localized(product, field) {
+    const english = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    if (english && product[field + 'En']) return product[field + 'En'];
+    return product[field] || '';
 }
 
 function escapeHtml(value) {

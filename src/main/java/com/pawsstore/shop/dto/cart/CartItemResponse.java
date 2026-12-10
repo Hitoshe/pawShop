@@ -9,6 +9,7 @@ public record CartItemResponse(
         BigDecimal price,
         Integer quantity,
         BigDecimal lineTotal,
-        String imageUrl
+        String imageUrl,
+        String titleEn
 ) {
 }

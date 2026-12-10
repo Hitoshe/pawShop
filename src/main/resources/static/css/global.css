@@ -18,6 +18,10 @@
     --card-bg: #1e1e1e;
     --border: #333333;
     --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    background-image:
+        radial-gradient(900px 480px at -10% -10%, rgba(255, 106, 0, 0.16), transparent 60%),
+        radial-gradient(760px 420px at 110% -20%, rgba(238, 42, 123, 0.12), transparent 58%),
+        radial-gradient(640px 360px at 50% 120%, rgba(255, 184, 0, 0.05), transparent 60%);
 }
 
 * { box-sizing: border-box; }
@@ -25,7 +29,12 @@
 body {
     margin: 0; font-family: 'Inter', sans-serif;
     background-color: var(--bg); color: var(--text);
-    transition: background 0.3s, color 0.3s;
+    background-image:
+        radial-gradient(900px 480px at -10% -10%, rgba(255, 106, 0, 0.18), transparent 60%),
+        radial-gradient(760px 420px at 110% -20%, rgba(238, 42, 123, 0.14), transparent 58%),
+        radial-gradient(640px 360px at 50% 120%, rgba(255, 184, 0, 0.08), transparent 60%);
+    background-attachment: fixed;
+    transition: background 0.45s, color 0.45s;
     line-height: 1.6;
 }
 
@@ -166,10 +175,40 @@ body {
 
 /* Фикс для розового баннера (Hero) - чтобы он был как в Figma */
 .hero {
-    background: linear-gradient(90deg, #FF6A00 0%, #EE2A7B 100%);
+    background: linear-gradient(120deg, #FF6A00 0%, #EE2A7B 55%, #FF8A3D 100%);
+    background-size: 180% 180%;
+    animation: heroShift 14s ease infinite;
     color: white;
-    padding: 80px 10%; /* Больше отступов */
+    padding: 80px 10%;
     margin-bottom: 50px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: -40% -10%;
+    background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 55%);
+    animation: heroGlow 9s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.hero-text { position: relative; z-index: 1; animation: heroText 0.7s ease both; }
+
+@keyframes heroShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@keyframes heroGlow {
+    0%, 100% { transform: translate3d(-8%, 0, 0); opacity: 0.45; }
+    50% { transform: translate3d(12%, 6%, 0); opacity: 0.8; }
+}
+
+@keyframes heroText {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
 }
 
 .hero h1 {

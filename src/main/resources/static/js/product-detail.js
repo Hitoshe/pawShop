@@ -13,8 +13,9 @@
             if (el) el.innerText = value;
         };
 
-        setText('product-name', product.title || '');
-        setText('product-description', product.description || '');
+        const english = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+        setText('product-name', (english && product.titleEn) ? product.titleEn : (product.title || ''));
+        setText('product-description', (english && product.descriptionEn) ? product.descriptionEn : (product.description || ''));
         setText('product-price', product.price != null ? `$${Number(product.price).toFixed(2)}` : '—');
 
         const category = product.category || product.categoryEn || product.categoryRu || '';

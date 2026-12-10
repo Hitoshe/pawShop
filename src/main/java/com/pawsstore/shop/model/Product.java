@@ -26,8 +26,14 @@ public class Product {
     @Column(name = "title", nullable = false)
     private String title;
 
+    @Column(name = "title_en")
+    private String titleEn;
+
     @Column(name = "description", nullable = false)
     private String description;
+
+    @Column(name = "description_en")
+    private String descriptionEn;
 
     @Column(name = "price", nullable = false)
     private BigDecimal price;

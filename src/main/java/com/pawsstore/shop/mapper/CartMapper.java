@@ -40,7 +40,8 @@ public final class CartMapper {
                 price,
                 item.getQuantity(),
                 money(lineTotal),
-                firstImage(item)
+                firstImage(item),
+                item.getProduct().getTitleEn()
         );
     }
 
