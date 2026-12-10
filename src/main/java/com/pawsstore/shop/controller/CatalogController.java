@@ -33,4 +33,19 @@ public class CatalogController {
     public String showRegistration() {
         return "registration";
     }
+
+        @GetMapping("/about")
+    public String showAbout() {
+        return "about";
+    }
+
+    @GetMapping("/categories")
+    public String showCategories() {
+        return "categories";
+    }
+
+    @GetMapping("/deals")
+    public String showDeals() {
+        return "deals";
+    }
 }

@@ -6,7 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const directionSelect = document.getElementById('directionSelector');
     if (!filterForm) return;
 
-    async function fetchProducts() {
+    let currentPage = 1;
+    const pageSize = 12;
+
+    async function fetchProducts(page = currentPage) {
+        currentPage = page;
         const params = new URLSearchParams();
 
         const searchInput = filterForm.querySelector('[name="search"]');
@@ -14,21 +18,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const maxPriceInput = filterForm.querySelector('[name="maxPrice"]');
         const ratingsCheckboxes = filterForm.querySelectorAll('[name="ratings"]:checked');
 
-        if (searchInput && searchInput.value.trim()) {
-            params.append('search', searchInput.value.trim());
-        }
-        if (minPriceInput && minPriceInput.value) {
-            params.append('min_price', minPriceInput.value.replace(',', '.'));
-        }
-        if (maxPriceInput && maxPriceInput.value) {
-            params.append('max_price', maxPriceInput.value.replace(',', '.'));
-        }
+        if (searchInput && searchInput.value.trim()) params.append('search', searchInput.value.trim());
+        if (minPriceInput && minPriceInput.value) params.append('min_price', minPriceInput.value.replace(',', '.'));
+        if (maxPriceInput && maxPriceInput.value) params.append('max_price', maxPriceInput.value.replace(',', '.'));
         if (ratingsCheckboxes.length > 0) {
             const ratings = Array.from(ratingsCheckboxes).map(cb => parseInt(cb.value, 10));
             params.append('min_rating', Math.min(...ratings));
         }
         if (sortBySelect) params.append('sort_by', sortBySelect.value);
         if (directionSelect) params.append('order', directionSelect.value);
+        params.append('page', currentPage);
+        params.append('limit', pageSize);
 
         const url = `/api/products?${params.toString()}`;
         grid.style.opacity = '0.5';
@@ -38,11 +38,35 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok) throw new Error('Failed to fetch products');
             const data = await response.json();
             renderProducts(data.items, data.meta);
+            renderPagination(data.meta);
         } catch (e) {
             console.error(e);
             if (countLabel) countLabel.innerText = '0 products';
         } finally {
             grid.style.opacity = '1';
+        }
+    }
+
+    function renderPagination(meta) {
+        let container = document.getElementById('pagination');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'pagination';
+            container.className = 'pagination';
+            grid.parentElement.appendChild(container);
+        }
+        container.innerHTML = '';
+        if (!meta || meta.total_pages <= 1) return;
+
+        for (let i = 1; i <= meta.total_pages; i++) {
+            const btn = document.createElement('button');
+            btn.innerText = i;
+            btn.className = 'page-btn' + (i === meta.current_page ? ' active' : '');
+            btn.onclick = () => {
+                fetchProducts(i);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+            container.appendChild(btn);
         }
     }
 

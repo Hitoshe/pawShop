@@ -482,3 +482,26 @@
     }
     .img-wrapper { height: 200px; }
 }
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 2rem 0;
+}
+.pagination .page-btn {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid #d4d4d4;
+    background: #ffffff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+.pagination .page-btn.active {
+    background: #4a7c59;
+    color: #ffffff;
+    border-color: #4a7c59;
+}
+.pagination .page-btn:hover:not(.active) {
+    border-color: #4a7c59;
+}
