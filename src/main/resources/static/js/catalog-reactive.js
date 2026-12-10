@@ -4,74 +4,88 @@ document.addEventListener('DOMContentLoaded', () => {
     const countLabel = document.getElementById('product-count');
     const sortBySelect = document.getElementById('sortBySelector');
     const directionSelect = document.getElementById('directionSelector');
-
     if (!filterForm) return;
 
-    /**
-     * ГЛАВНАЯ ФУНКЦИЯ ОБНОВЛЕНИЯ
-     */
-    async function updateCatalog() {
+    async function fetchProducts() {
         const params = new URLSearchParams();
 
-        // 1. Собираем данные из формы (Рейтинг и Цена)
         const formData = new FormData(filterForm);
         formData.forEach((value, key) => {
             if (value) {
-                // Заменяем запятую на точку для бэкенда Java (Double)
-                let cleanValue = value.toString().replace(',', '.');
+                const cleanValue = value.toString().replace(',', '.');
                 params.append(key, cleanValue);
             }
         });
 
-        // 2. Добавляем данные сортировки
-        if (sortBySelect) params.append('sortBy', sortBySelect.value);
-        if (directionSelect) params.append('direction', directionSelect.value);
+        if (sortBySelect) params.append('sort_by', sortBySelect.value);
+        if (directionSelect) params.append('order', directionSelect.value);
 
-        const url = `/?${params.toString()}`;
-
-        // Эффект загрузки (затемнение)
+        const url = `/api/products?${params.toString()}`;
         grid.style.opacity = '0.5';
 
         try {
             const response = await fetch(url);
-            const html = await response.text();
-
-            // Парсим HTML и достаем только нужные куски
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, 'text/html');
-
-            const newGrid = doc.getElementById('products-grid');
-            const newCount = doc.getElementById('product-count');
-
-            if (newGrid) grid.innerHTML = newGrid.innerHTML;
-            if (newCount) countLabel.innerText = newCount.innerText;
-
-            // Обновляем URL в браузере без перезагрузки
-            window.history.pushState({}, '', url);
+            if (!response.ok) throw new Error('Ошибка загрузки каталога');
+            const data = await response.json();
+            renderProducts(data.items, data.meta);
         } catch (e) {
-            console.error("Ошибка при обновлении каталога:", e);
+            console.error(e);
+            if (countLabel) countLabel.innerText = '0 products';
         } finally {
             grid.style.opacity = '1';
         }
     }
 
-    /**
-     * СЛУШАТЕЛИ СОБЫТИЙ
-     */
+    function renderProducts(items, meta) {
+        if (!grid) return;
+        grid.innerHTML = '';
 
-    // Изменения в форме (чекбоксы, радио, ввод текста)
+        if (!items || items.length === 0) {
+            grid.innerHTML = `<p class="empty">${document.documentElement.lang === 'ru' ? 'Товары не найдены' : 'No products found'}</p>`;
+            if (countLabel) countLabel.innerText = '0 products';
+            return;
+        }
+
+        items.forEach(product => {
+            const image = product.images && product.images.length > 0 ? product.images[0] : '/images/placeholder.png';
+            grid.innerHTML += `
+                <div class="product-card">
+                    <a href="/product/${product.id}">
+                        <img src="${image}" alt="${product.title}" class="product-img">
+                    </a>
+                    <div class="product-info">
+                        <h3 class="product-title">
+                            <a href="/product/${product.id}">${product.title}</a>
+                        </h3>
+                        <p class="product-desc">${product.description ? product.description.substring(0, 100) : ''}...</p>
+                        <div class="product-meta">
+                            <span class="product-price">$${product.price.toFixed(2)}</span>
+                            <span class="product-rating">★ ${product.rating.toFixed(1)}</span>
+                        </div>
+                        <button class="btn add-to-cart-btn" onclick="addToCart(${product.id})">
+                            ${document.documentElement.lang === 'ru' ? 'В корзину' : 'Add to Cart'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+
+        if (countLabel && meta) {
+            countLabel.innerText = `${meta.total_items} products`;
+        }
+    }
+
     filterForm.addEventListener('input', (e) => {
         if (e.target.type === 'text') {
-            // Для текстовых полей цен делаем задержку 0.5 сек, чтобы не частить
             clearTimeout(window.filterTimer);
-            window.filterTimer = setTimeout(updateCatalog, 500);
+            window.filterTimer = setTimeout(fetchProducts, 500);
         } else {
-            // Для радио-кнопок рейтинга обновляем мгновенно
-            updateCatalog();
+            fetchProducts();
         }
     });
 
-    // Изменения в выпадающих списках сортировки
-    if (sortBySelect) sortBySelect.addEventListener('change', updateCatalog);
-    if (directionSelect) directionSelect.addEventListener('change', updateCatalog);
+    if (sortBySelect) sortBySelect.addEventListener('change', fetchProducts);
+    if (directionSelect) directionSelect.addEventListener('change', fetchProducts);
+
+    fetchProducts();
 });

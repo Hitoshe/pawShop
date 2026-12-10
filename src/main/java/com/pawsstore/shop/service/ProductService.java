@@ -96,4 +96,12 @@ public class ProductService {
                 .filter(product -> product.getDeletedAt() == null)
                 .orElseThrow(() -> new ProductNotFoundException("Товар не найден"));
     }
+
+    @Transactional(readOnly = true)
+    public ProductResponse getProduct(Long id) {
+        Product product = repository.findById(id)
+                .filter(p -> p.getDeletedAt() == null)
+                .orElseThrow(() -> new ProductNotFoundException("Товар не найден"));
+        return ProductMapper.toResponse(product);
+    }
 }

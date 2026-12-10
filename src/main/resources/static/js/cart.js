@@ -1,81 +1,99 @@
 /**
- * ГЛОБАЛЬНАЯ ПЕРЕМЕННАЯ КОРЗИНЫ
- * Пытаемся достать данные из localStorage браузера под ключом 'paws_cart'.
- * Если данных нет (первый визит), создаем пустой массив [].
- * JSON.parse превращает строку из хранилища обратно в массив объектов JS.
+ * Глобальное состояние корзины, получаемое с сервера.
  */
-let cart = JSON.parse(localStorage.getItem('paws_cart')) || [];
+let cart = [];
 
 /**
- * ФУНКЦИЯ ДОБАВЛЕНИЯ ТОВАРА
- * @param {number} id - уникальный ID товара из базы данных
- * @param {string} name - название товара (уже локализованное)
- * @param {number} price - цена товара
- * @param {string} img - путь к изображению товара
+ * Возвращает заголовки авторизации.
+ * Если токен отсутствует, возвращает пустой объект —
+ * защищённые эндпоинты вернут 401, и UI обработает это.
  */
-function addToCart(id, name, price, img) {
-    // Пытаемся найти поле выбора количества на странице товара
-    const qtyInput = document.getElementById('qnt');
-    // Если поле есть — берем значение, если нет (например, кнопка в каталоге) — считаем за 1
-    const quantity = qtyInput ? parseInt(qtyInput.value) : 1;
+function authHeaders() {
+    const token = localStorage.getItem('accessToken');
+    return token ? { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+}
 
-    // Ищем, есть ли уже такой товар в корзине
-    const existingItem = cart.find(item => item.id === id);
+/**
+ * Загружает корзину с сервера и обновляет бейдж.
+ */
+async function loadCart() {
+    try {
+        const response = await fetch('/api/cart', { headers: authHeaders() });
+        if (response.status === 401 || response.status === 403) {
+            cart = [];
+            updateBadge();
+            return;
+        }
+        if (!response.ok) throw new Error('Ошибка загрузки корзины');
+        const data = await response.json();
+        cart = data.items || [];
+        updateBadge();
+    } catch (e) {
+        console.error('Не удалось загрузить корзину', e);
+    }
+}
 
-    if (existingItem) {
-        // Если товар найден, просто увеличиваем его количество
-        existingItem.quantity += quantity;
-    } else {
-        // Если товара нет, добавляем новый объект в массив корзины
-        cart.push({
-            id: id,
-            name: name,
-            price: parseFloat(price),
-            img: img,
-            quantity: quantity
-        });
+/**
+ * Добавляет товар в корзину через API.
+ * @param {number} productId - ID товара
+ * @param {number} quantity - количество
+ */
+async function addToCart(productId, quantity = 1) {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+        alert(document.documentElement.lang === 'ru'
+            ? 'Пожалуйста, войдите, чтобы добавить товар в корзину.'
+            : 'Please log in to add items to your cart.');
+        window.location.href = '/login';
+        return;
     }
 
-    // Сохраняем изменения в локальную память браузера
-    saveCart();
-    // Обновляем цифру на иконке корзины в шапке
-    updateBadge();
+    try {
+        const response = await fetch('/api/cart/items', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ productId, quantity })
+        });
 
-    // Вывод уведомления пользователю (на основе языка страницы)
-    const msg = document.documentElement.lang === 'ru' ? 'Добавлено!' : 'Added to cart!';
-    alert(msg);
+        if (response.status === 401 || response.status === 403) {
+            alert(document.documentElement.lang === 'ru'
+                ? 'Сессия истекла. Войдите снова.'
+                : 'Session expired. Please log in again.');
+            localStorage.removeItem('accessToken');
+            window.location.href = '/login';
+            return;
+        }
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || 'Ошибка добавления товара');
+        }
+
+        const data = await response.json();
+        cart = data.items || [];
+        updateBadge();
+        alert(document.documentElement.lang === 'ru' ? 'Добавлено!' : 'Added to cart!');
+    } catch (e) {
+        console.error(e);
+        alert(e.message);
+    }
 }
 
 /**
- * СОХРАНЕНИЕ В LOCAL STORAGE
- * localStorage поддерживает только строки, поэтому превращаем массив объектов
- * в строку формата JSON с помощью JSON.stringify.
- */
-function saveCart() {
-    localStorage.setItem('paws_cart', JSON.stringify(cart));
-}
-
-/**
- * ОБНОВЛЕНИЕ ИКОНКИ КОРЗИНЫ
- * Рассчитывает общее количество товаров и показывает его в кружке (badge).
+ * Обновляет цифру на иконке корзины.
  */
 function updateBadge() {
     const badge = document.getElementById('cart-badge');
     if (badge) {
-        // Метод reduce суммирует поле quantity всех объектов в массиве корзины
-        const total = cart.reduce((sum, item) => sum + item.quantity, 0);
-
-        // Устанавливаем число внутрь кружка
+        const total = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
         badge.innerText = total;
-
-        // Если товаров 0 — скрываем кружок, если больше 0 — показываем (flex)
         badge.style.display = total > 0 ? 'flex' : 'none';
     }
 }
 
 /**
- * ЗАПУСК ПРИ ЗАГРУЗКЕ
- * Как только HTML-документ полностью загружен, вызываем обновление иконки,
- * чтобы пользователь сразу увидел состояние своей корзины.
+ * При загрузке страницы подгружаем актуальную корзину.
  */
-document.addEventListener('DOMContentLoaded', updateBadge);
+document.addEventListener('DOMContentLoaded', () => {
+    loadCart();
+});
